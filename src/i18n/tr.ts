@@ -1,156 +1,76 @@
-/**
- * Turkce sozluk. Diger dillerin tip semasi bu dosyadan turer
- * (Translation = typeof tr), yani en.ts veya ru.ts icinde eksik
- * birakilan her anahtar derleme hatasi verir.
- */
 export const tr = {
-  code: 'tr',
-  htmlLang: 'tr',
-  locale: 'tr_TR',
-  /** Dil secicide gorunen ad. */
-  name: 'Türkçe',
-  /** Bu dilin kok yolu. */
-  path: '/',
-
+  code: 'tr', htmlLang: 'tr', locale: 'tr_TR', name: 'Türkçe', path: '/',
   seo: {
-    title: 'Yayla Yemek Evi | Pamuklu Köyü Serpme Köy Kahvaltısı - İskele, KKTC',
-    description:
-      'Pamuklu Köyü’nde doğanın içinde serpme köy kahvaltısı ve ev yemekleri. ' +
-      '2018’den beri kendi üretimimiz taze ürünlerle geleneksel Kıbrıs lezzetleri.',
-    keywords:
-      'köy kahvaltısı, serpme kahvaltı, Pamuklu Köyü, İskele, Kuzey Kıbrıs, KKTC, ' +
-      'ev yemekleri, doğal ürünler, geleneksel Kıbrıs lezzetleri, kahvaltı mekanı',
+    title: 'Yayla Yemek Evi | Pamuklu Köyü’nde kahvaltı ve ev yemekleri',
+    description: 'Karpaz yolunda, Pamuklu Köyü’nde serpme köy kahvaltısı, peynirli börek ve ev yemekleri. Yayla Yemek Evi’nin menüsü, çalışma saatleri ve yol tarifi.',
+    keywords: 'Karpaz, Pamuklu, İskele, Kuzey Kıbrıs, serpme köy kahvaltısı, ev yemekleri, peynirli börek',
   },
-
-  /** Date.getDay() sirasi: 0 = Pazar. */
-  weekdays: [
-    'Pazar',
-    'Pazartesi',
-    'Salı',
-    'Çarşamba',
-    'Perşembe',
-    'Cuma',
-    'Cumartesi',
-  ],
-
   nav: {
-    mainMenu: 'Ana menü',
-    footerMenu: 'Alt menü',
-    skipToContent: 'İçeriğe geç',
-    openMenu: 'Menüyü aç',
-    closeMenu: 'Menüyü kapat',
-    reserve: 'Rezervasyon',
-    languageLabel: 'Dil seçimi',
-    home: 'Ana Sayfa',
-    about: 'Hakkımızda',
-    gallery: 'Galeri',
-    location: 'Konum',
-    reviews: 'Yorumlar',
-    contact: 'İletişim',
+    main: 'Ana menü', footer: 'Alt menü', skip: 'İçeriğe geç', open: 'Menüyü aç', close: 'Kapat',
+    reserve: 'Rezervasyon', language: 'Dil seçimi', home: 'Ana Sayfa', menu: 'Menümüz',
+    about: 'Hikâyemiz', gallery: 'Galeri', contact: 'İletişim',
   },
-
   hero: {
-    tagline: 'Doğallığın Kalbinde, Köy Kahvaltısı',
-    description:
-      'Pamuklu Köyü’nde doğanın içinde, doğal lezzetler ve serpme köy kahvaltısı sizi bekliyor.',
-    imageAlt: 'Yayla Yemek Evi’nin doğa içindeki bahçesi',
+    place: 'Pamuklu Köyü, Kuzey Kıbrıs',
+    tagline: 'Karpaz yolunda, ağaçların gölgesinde serpme köy kahvaltısı ve ev yemekleri.',
+    menu: 'Menüyü Keşfet', directions: 'Yol Tarifi Al', since: '2018’den beri', family: 'Aile işletmesi',
   },
-
-  about: {
-    title: 'Hakkımızda',
-    intro:
-      '{name}, doğallık ve geleneksel tatların buluştuğu bir köy restoranıdır. ' +
-      'Pamuklu Köyü’nde, kendi üretimimiz taze ürünlerle hazırladığımız ev yemekleri ve ' +
-      'kahvaltılarla misafirlerimize unutulmaz bir lezzet deneyimi sunuyoruz.',
-    welcomeNote:
-      'Kapımızdan girenleri müşteri olarak değil, misafir olarak karşılıyoruz. ' +
-      'Sofranızda ikramlarımızı görmeden kalkmanıza izin vermeyiz.',
-    features: [
+  menu: {
+    labels: ['Kahvaltı', 'Çorba', 'Yemek', 'Atıştırmalık', 'İçecek'],
+    title: 'Soframızdan',
+    categories: [
       {
-        title: 'Doğal Ürünler',
-        description:
-          'Her sabah özenle seçtiğimiz taze ve katkısız kahvaltılıklarla, doğallığı sofranıza taşıyoruz.',
+        title: 'Kahvaltı', description: 'Serpme köy kahvaltısı',
+        dishes: [
+          'Köy ekmeği, tereyağı, domates, salatalık, siyah zeytin ve çakıstes',
+          'Örgü peyniri, lor peyniri ve ızgara hellim',
+          'Bal, armut pekmezi, üç çeşit ev yapımı reçel ve meyve',
+          'Acı sos, beyaz peynirli börek, sahanda yumurta ve patates kızartması',
+          'Sınırsız çay ve Türk kahvesi',
+        ],
       },
       {
-        title: 'Geleneksel Lezzetler',
-        description: 'Köy kahvaltısının özgün tatları ve ev yapımı lezzetler',
+        title: 'Çorbalar', description: 'Salata ve zeytinle servis edilir.',
+        dishes: ['Yoğurt çorbası', 'Tavuk çorbası', 'Mercimek çorbası'],
       },
       {
-        title: 'Aile Sıcaklığı',
-        description: 'Samimi ortam ve misafirperverliğimizle unutulmaz anlar',
+        title: 'Ana yemekler', description: 'Salata ve patates kızartmasıyla servis edilir.',
+        dishes: ['Izgara köfte', 'Tavuk şnitzel', 'Izgara tavuk', 'Köfte ve şnitzel'],
+      },
+      {
+        title: 'Atıştırmalıklar', description: '',
+        dishes: ['Küçük menemen', 'Büyük menemen', 'Omlet', 'Salata', 'Patates kızartması'],
+      },
+      {
+        title: 'İçecekler', description: '',
+        dishes: ['Çay', 'Türk kahvesi', 'Nescafé', 'Bitki çayı', 'Su (0,5 L)', 'Ayran', 'Meyve suyu', 'Soğuk çay', 'Kola', 'Fanta', 'Sprite', 'Soda çeşitleri'],
       },
     ],
-    badgeSince: '{year}’den beri',
-    badgeServing: 'hizmetinizdeyiz',
-    imageAlt: 'Yayla Yemek Evi’nde doğal ortamda hazırlanmış köy kahvaltısı',
   },
-
+  about: {
+    title: 'Karpaz’da bir aile sofrası',
+    first: '2018’de Pamuklu Köyü’nde Yayla Yemek Evi’nin kapılarını açtık. Karadeniz’den getirdiğimiz tariflere Kıbrıs’ta yetiştirdiğimiz ürünleri kattık.',
+    second: 'Sabahları bahçede çayı demliyor, sofranın ortasına peynirli böreği koyuyoruz. Yolunuz öğleden sonra düşerse bir tabak ev yemeğine, vaktiniz darsa bir bardak çaya bekleriz.',
+  },
   gallery: {
-    title: 'Fotoğraf Galerisi',
-    subtitle: 'Doğal lezzetlerimizi ve samimi ortamımızı keşfedin',
-    groupLabel: 'Restoran fotoğrafları',
-    roleDescription: 'galeri',
-    previous: 'Önceki fotoğraf',
-    next: 'Sonraki fotoğraf',
-    /** {n}, {total} ve {alt} yer tutuculari doldurulur. */
-    photoStatus: 'Fotoğraf {n} / {total}: {alt}',
-    thumbLabel: '{n}. fotoğrafı göster: {alt}',
+    title: 'Yayla’dan kareler', prev: 'Önceki fotoğraf', next: 'Sonraki fotoğraf', zoom: 'Fotoğrafı büyüt',
     alts: {
-      slide2: 'Serpme köy kahvaltısı tabakları',
-      slide3: 'Doğal ortamda kurulmuş yemek masası',
-      slide4: 'Köy ortamı ve bahçe',
-      slide5: 'Ahşap masa düzeni',
-      slide6: 'Doğal bahçe manzarası',
+      sofra: 'Sahanda yumurta, börek ve çayla temsili köy kahvaltısı',
+      hakkimizda: 'Bahçedeki ahşap masada serpme köy kahvaltısı', herosection: 'Yayla Yemek Evi’nin taş duvarlı girişi',
+      slide2: 'Güneş alan verandada değirmen taşı ve çiçekler', slide3: 'Ağaçların gölgesindeki masalar',
+      slide4: 'Çiçekli avlu ve ahşap çardak', slide5: 'Salata ve patatesle servis edilen şnitzel', slide6: 'Bahçeye çıkan taş yol',
     },
   },
-
-  location: {
-    title: 'Bizi Nasıl Bulursunuz?',
-    addressTitle: 'Adresimiz',
-    directions: 'Yol tarifi al',
-    hoursTitle: 'Çalışma Saatleri',
-    closed: 'Kapalı',
-    openNow: 'Şu an açık',
-    closedNow: 'Şu an kapalı',
-    closesAt: 'Kapanış',
-    opensAt: 'Açılış',
-    today: 'bugün',
-    todayTag: '(bugün)',
-    reservationHint: 'Özellikle hafta sonları için rezervasyon önerilir.',
-    openInMaps: 'Google Haritalar’da aç',
-    mapTitle: 'konumu - Google Haritalar',
-  },
-
   reviews: {
-    title: 'Misafirlerimiz Ne Diyor?',
-    googleReviews: 'Google Yorumları',
-    shareYours: 'Siz de deneyiminizi paylaşın',
-    writeReview: 'Google’da Yorum Yap',
-    /** TR icin not gerekmiyor; bos birakilirsa gosterilmez. */
-    languageNote: '',
+    title: 'Misafir defteri', more: 'Google’da tüm yorumlar', prev: 'Önceki yorum', next: 'Sonraki yorum',
+    quotes: ['Anne eli değmiş lezzetli yemeklerini, taptaze salatasını yemeden dönmeyin.', 'Sahibi, sizi eski bir dost gibi karşılayan inanılmaz derecede sıcak bir insandır.', 'Harika yemekler ve olağanüstü konukseverlik!'],
   },
-
-  contact: {
-    title: 'İletişim',
-    subtitle: 'Rezervasyon ve bilgi için bizi arayın',
-    phone: 'Telefon',
-    email: 'E-posta',
-    address: 'Adres',
-    facebook: 'Facebook',
-    instagram: 'Instagram',
-    followUs: 'Bizi takip edin',
-    reserveTitle: 'Rezervasyon Yapın',
-    reserveText:
-      'Özellikle hafta sonları için rezervasyon yapmanızı öneriyoruz. ' +
-      'Sizleri doğanın kalbinde ağırlamaktan mutluluk duyarız.',
-    callNow: 'Hemen Ara',
-  },
-
-  footer: {
-    rights: 'Tüm hakları saklıdır.',
-    /** {dev} yerine gelistiricinin alan adi link olarak yerlesir. */
-    developedBy: '{dev} tarafından geliştirildi',
+  visit: {
+    title: 'Soframıza bekleriz', address: 'Pamuklu Köyü, İskele', region: 'Kuzey Kıbrıs', location: 'Konum',
+    hours: 'Çalışma saatleri', days: 'Salı – Pazar', monday: 'Pazartesi', closed: 'Kapalı',
+    nowOpen: 'Şu an açık', nowClosed: 'Şu an kapalı', map: 'Haritayı göster', viewMap: 'Google Haritalar’da aç',
+    book: 'Masanızı ayırtın', hint: 'Rezervasyon için bizi arayın. Özellikle hafta sonları gelmeden önce yer ayırtmanızı öneririz.',
+    call: 'Hemen ara', copy: 'Numarayı kopyala', copied: 'Numara kopyalandı', manual: 'Kopyalamak için numarayı seçin',
   },
 };
-
 export type Translation = typeof tr;

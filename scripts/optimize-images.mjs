@@ -6,7 +6,7 @@
  * Çıktı dosyaları ResponsiveImage bileşeni tarafından
  * import.meta.glob ile otomatik keşfedilir.
  */
-import { readdir, mkdir, writeFile, rm, stat } from 'node:fs/promises';
+import { readdir, mkdir, writeFile, stat } from 'node:fs/promises';
 import { join, extname, basename } from 'node:path';
 import sharp from 'sharp';
 
@@ -18,7 +18,7 @@ const WIDTHS = [384, 640, 960, 1280, 1920];
 /** Galeri küçük resimleri için ek boyut (96px kutu, 2x ekran). */
 const THUMB_WIDTH = 192;
 /** Sosyal medya onizlemesinde kullanilacak kaynak fotograf. */
-const OG_SOURCE = 'herosection.jpg';
+const OG_SOURCE = 'sofra.png';
 
 const FORMATS = [
   { ext: 'avif', options: { quality: 50, effort: 6 } },
@@ -38,12 +38,22 @@ const slugify = (name) =>
 const kb = (bytes) => Math.round(bytes / 1024);
 
 async function main() {
-  await rm(OUT, { recursive: true, force: true });
   await mkdir(OUT, { recursive: true });
 
   const files = (await readdir(SRC))
     .filter((f) => /\.(jpe?g|png)$/i.test(f))
     .sort();
+
+  if (process.argv.includes('--if-needed')) {
+    const manifest = await stat(join(OUT, 'placeholders.json')).catch(() => null);
+    const ready = await Promise.all(files.map(async file => {
+      const slug = slugify(basename(file, extname(file)));
+      const source = await stat(join(SRC, file));
+      const output = await stat(join(OUT, slug + '-640.webp')).catch(() => null);
+      return manifest && output && source.mtimeMs <= output.mtimeMs;
+    }));
+    if (ready.every(Boolean)) return;
+  }
 
   const placeholders = {};
   let sourceBytes = 0;
@@ -63,7 +73,7 @@ async function main() {
       .filter((w) => w <= srcWidth)
       .sort((a, b) => a - b);
     // Kaynak en geniş hedeften küçükse en azından kendi boyutunda bir çıktı üret.
-    if (widths.length === 0) widths.push(srcWidth);
+    if (srcWidth < Math.max(...WIDTHS) && !widths.includes(srcWidth)) widths.push(srcWidth);
 
     for (const width of widths) {
       for (const { ext, options } of FORMATS) {

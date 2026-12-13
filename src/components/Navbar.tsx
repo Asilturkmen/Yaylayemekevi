@@ -1,143 +1,87 @@
-import { useEffect, useState } from 'react';
-import { Menu, X, Phone } from 'lucide-react';
-import { site, telHref } from '../config/site';
+import { useEffect, useRef, useState } from 'react';
+import { Check, ChevronDown, ChevronRight, Globe2, Menu, Phone, X } from 'lucide-react';
 import { NAV_ITEMS } from '../config/navigation';
-import { t, currentLanguage, LANGUAGES } from '../i18n';
-import LanguageSwitcher from './LanguageSwitcher';
+import { LANGUAGES, t } from '../i18n';
+import Brand from './Brand';
 
-const MOBILE_MENU_ID = 'mobil-menu';
-
-/** Capa linkleri dilin kok yoluna gore uretilir: /en/#about gibi. */
-const langRoot = LANGUAGES.find((l) => l.code === currentLanguage)?.path ?? '/';
-const anchor = (id: string) => `${langRoot}#${id}`;
-
-const Navbar = () => {
-  const [isOpen, setIsOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
+export default function Navbar({ reserve }: { reserve: () => void }) {
+  const [panel, setPanel] = useState<'links' | 'language' | null>(null);
+  const [active, setActive] = useState('hero');
+  const header = useRef<HTMLElement>(null);
+  const langButton = useRef<HTMLButtonElement>(null);
+  const navButton = useRef<HTMLButtonElement>(null);
+  const languageLinks = LANGUAGES.map(lang => (
+    <a key={lang.code} lang={lang.code} href={lang.path + (active === 'hero' ? '' : '#' + active)}
+      aria-current={lang.code === t.code ? 'page' : undefined}>
+      {lang.name} {lang.code === t.code && <Check size={16}/>}
+    </a>
+  ));
 
   useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 50);
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    const sections = NAV_ITEMS.map(item => document.getElementById(item.id)!);
+    const update = () => {
+      const bottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      const current = sections.filter(section => section.getBoundingClientRect().top <= window.innerHeight * 0.35);
+      setActive(bottom ? 'contact' : current[current.length - 1]?.id ?? 'hero');
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
   }, []);
 
-  // Mobil menu acikken Escape ile kapanabilsin.
   useEffect(() => {
-    if (!isOpen) return;
-    const handleKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setIsOpen(false);
+    if (!panel) return;
+    const outside = (e: Event) => {
+      if (!header.current?.contains(e.target as Node)) setPanel(null);
     };
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
-  }, [isOpen]);
-
-  const focusRing =
-    'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 rounded';
+    const escape = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setPanel(null);
+      (panel === 'links' ? navButton : langButton).current?.focus();
+    };
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('focusin', outside);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('focusin', outside);
+      document.removeEventListener('keydown', escape);
+    };
+  }, [panel]);
 
   return (
-    <nav
-      aria-label={t.nav.mainMenu}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled ? 'bg-white/95 backdrop-blur-md shadow-lg' : 'bg-transparent'
-      }`}
-    >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 sm:h-20 gap-3">
-          <a
-            href={anchor('hero')}
-            className={`flex-shrink-0 text-lg sm:text-2xl font-bold transition-colors duration-300 ${focusRing} ${
-              isScrolled
-                ? 'text-green-900 focus-visible:outline-green-700'
-                : 'text-white focus-visible:outline-white'
-            }`}
-          >
-            {site.name}
-          </a>
-
-          {/* Masaustu menu */}
-          <ul className="hidden md:flex items-baseline gap-5 lg:gap-7">
-            {NAV_ITEMS.map(({ id, key }) => (
-              <li key={id}>
-                <a
-                  href={anchor(id)}
-                  className={`px-1 py-2 text-sm font-medium transition-colors duration-300 ${focusRing} ${
-                    isScrolled
-                      ? 'text-gray-700 hover:text-green-700 focus-visible:outline-green-700'
-                      : 'text-white hover:text-green-300 focus-visible:outline-white'
-                  }`}
-                >
-                  {t.nav[key]}
-                </a>
-              </li>
-            ))}
-          </ul>
-
-          <div className="flex items-center gap-2 sm:gap-3">
-            <LanguageSwitcher onLight={isScrolled} />
-
-            <a
-              href={telHref}
-              className={`hidden lg:flex items-center gap-2 px-4 py-2 rounded-full transition-all duration-300 ${focusRing} ${
-                isScrolled
-                  ? 'bg-green-700 hover:bg-green-800 text-white focus-visible:outline-green-700'
-                  : 'bg-white/20 hover:bg-white/30 text-white backdrop-blur-sm focus-visible:outline-white'
-              }`}
-            >
-              <Phone className="w-4 h-4" aria-hidden="true" />
-              <span className="text-sm font-medium">{t.nav.reserve}</span>
-            </a>
-
-            <button
-              type="button"
-              onClick={() => setIsOpen((open) => !open)}
-              aria-expanded={isOpen}
-              aria-controls={MOBILE_MENU_ID}
-              aria-label={isOpen ? t.nav.closeMenu : t.nav.openMenu}
-              className={`md:hidden p-2 transition-colors duration-300 ${focusRing} ${
-                isScrolled
-                  ? 'text-gray-700 hover:text-green-700 focus-visible:outline-green-700'
-                  : 'text-white hover:text-green-300 focus-visible:outline-white'
-              }`}
-            >
-              {isOpen ? (
-                <X className="w-6 h-6" aria-hidden="true" />
-              ) : (
-                <Menu className="w-6 h-6" aria-hidden="true" />
-              )}
+    <header ref={header} onClick={e => { if ((e.target as Element).closest('a')) setPanel(null); }}>
+      {panel && <div className="nav-shade" aria-hidden="true" onClick={() => setPanel(null)} />}
+      <div className="wrap toolbar">
+        <Brand />
+        <div className="tools">
+          <div className="language">
+            <button ref={langButton} onClick={() => setPanel(panel === 'language' ? null : 'language')}
+              aria-label={t.nav.language} aria-expanded={panel === 'language'}>
+              <Globe2 size={18}/>{t.code.toUpperCase()}<ChevronDown size={14}/>
             </button>
+            {panel === 'language' && <div className="languages">{languageLinks}</div>}
           </div>
+          <button className="btn book" onClick={() => { setPanel(null); reserve(); }} aria-haspopup="dialog" aria-label={t.nav.reserve}>
+            <Phone/><span>{t.nav.reserve}</span>
+          </button>
+          <button ref={navButton} className="hamburger" aria-expanded={panel === 'links'} aria-controls="nav"
+            aria-label={panel === 'links' ? t.nav.close : t.nav.open}
+            onClick={() => setPanel(panel === 'links' ? null : 'links')}>
+            {panel === 'links' ? <X/> : <Menu/>}
+          </button>
         </div>
-
-        {/* Mobil menu */}
-        <div id={MOBILE_MENU_ID} hidden={!isOpen} className="md:hidden">
-          <ul className="px-2 pt-2 pb-3 space-y-1 bg-white/95 backdrop-blur-md rounded-lg mt-2 mb-2 shadow-lg">
-            {NAV_ITEMS.map(({ id, key }) => (
-              <li key={id}>
-                <a
-                  href={anchor(id)}
-                  onClick={() => setIsOpen(false)}
-                  className={`block px-3 py-2 text-base font-medium text-gray-700 hover:text-green-700 hover:bg-green-50 focus-visible:outline-green-700 w-full transition-colors duration-200 ${focusRing}`}
-                >
-                  {t.nav[key]}
-                </a>
-              </li>
-            ))}
-            <li>
-              <a
-                href={telHref}
-                onClick={() => setIsOpen(false)}
-                className={`flex items-center gap-2 px-3 py-2 bg-green-700 hover:bg-green-800 text-white focus-visible:outline-green-700 transition-colors duration-200 ${focusRing}`}
-              >
-                <Phone className="w-4 h-4" aria-hidden="true" />
-                <span className="font-medium">{t.nav.reserve}</span>
-              </a>
-            </li>
-          </ul>
-        </div>
+        <nav id="nav" aria-label={t.nav.main} className={panel === 'links' ? 'shown' : ''}>
+          <ul>{NAV_ITEMS.map(({ id, key }) => (
+            <li key={id}><a href={'#' + id} aria-current={active === id ? 'location' : undefined}>{t.nav[key]}<ChevronRight size={18}/></a></li>
+          ))}</ul>
+          <div className="language-row" role="group" aria-label={t.nav.language}>{languageLinks}</div>
+        </nav>
       </div>
-    </nav>
+    </header>
   );
-};
-
-export default Navbar;
+}

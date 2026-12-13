@@ -1,0 +1,231 @@
+.section { padding-block: clamp(36px, 6dvh, 68px) }
+.duo { display: grid; gap: clamp(22px, 4dvh, 36px) }
+.switch { display: flex; justify-content: space-between; flex-wrap: wrap; border-bottom: 1px solid var(--line); margin-bottom: clamp(16px, 3dvh, 32px) }
+#menu > div:first-child { container-type: inline-size }
+.switch button, .copy, .contact-links a { display: inline-flex; align-items: center; gap: .6em }
+.switch button {
+  font-size: clamp(1rem, 2.9cqi, 1.375rem); font-weight: 720; letter-spacing: -.025em;
+  flex-direction: column; gap: 7px; padding: .4rem .15em .75rem; border-bottom: 3px solid transparent; margin-bottom: -1px;
+}
+.copy svg, .contact-links svg { width: 1.3em; height: 1.3em }
+.switch svg { width: 1.5em; height: 1.5em }
+.switch button:hover, .switch button[aria-pressed=true] { color: var(--rust); border-color: currentColor }
+@container (width < 510px) {
+  .switch button { font-size: clamp(.875rem, 3.9cqi, 1.08rem); padding: .3rem 0 .65rem; gap: 4px }
+  .switch .category-name { display: none }
+  .switch .category-short { display: inline }
+}
+#dishes p { margin-top: .6rem; font-size: .95rem }
+.dishes { margin-top: .8rem; color: var(--muted); line-height: 1.5; font-size: clamp(1rem, 2.6cqi, 1.2rem) }
+.dishes li { position: relative; padding: clamp(6px, 1.12dvh, 13px) 0 clamp(6px, 1.12dvh, 13px) 1.1em; border-top: 1px solid var(--line) }
+.dishes li::before { position: absolute; left: 0; top: calc(.75em + clamp(6px, 1.12dvh, 13px)); content: ''; width: .4em; height: .4em; background: var(--rust); transform: translateY(-50%) rotate(45deg) }
+.drinks { display: grid; grid-template-columns: repeat(2, 1fr); column-gap: 1rem }
+.menu-photo, .story-photo {
+  --print: url('./assets/torn-print.svg') center / 100% 100% no-repeat;
+  --weave: url('./assets/weave.svg') center / auto 100% repeat-x;
+  position: relative;
+  isolation: isolate;
+}
+.menu-photo { width: 100%; display: block; min-width: 0 }
+.menu-photo svg, .story-photo svg {
+  position: absolute; top: clamp(16px, 4%, 30px); right: 5%; color: white;
+  width: clamp(34px, 3vw, 46px); height: auto; padding: 9px; border-radius: 50%; background: #14281eb3;
+}
+.menu-photo:hover svg, .story-photo button:hover svg { background: var(--green) }
+.menu-photo img { object-position: center 68%; mask: var(--print) }
+.menu-photo picture::before {
+  z-index: -1; width: 93%; left: 5%; height: clamp(18px, 8%, 48px); bottom: 0;
+  transform: rotate(1.5deg); mask: var(--print);
+}
+#about, #contact { background: #f3ecdc var(--texture) }
+.story-copy p { margin-bottom: 1.2rem; font-size: clamp(1rem, 1.25vw, 1.15rem); line-height: 1.8 }
+.story-photo { justify-self: center }
+.story-photo button { position: absolute }
+.story-photo button:first-child { inset: 0 auto auto 0; width: 90%; height: 100%; transform: rotate(-1.5deg) }
+.story-photo button:first-child img { mask: var(--print); object-position: 56% 57% }
+.story-photo button:last-child {
+  width: 58%; height: 46%; right: -3%; bottom: -3%;
+  border: clamp(5px, .55vw, 9px) solid var(--paper);
+  box-shadow: 0 5px 16px #281c1030;
+  transform: rotate(6deg); transition: transform .45s ease;
+}
+.story-photo button:last-child svg { top: auto; bottom: 7%; right: 4% }
+.story-photo::after, .menu-photo picture::before {
+  content: ''; position: absolute; pointer-events: none;
+  background: var(--texture), var(--weave);
+}
+.story-photo::after {
+  width: 24%; height: 5.5%; right: 11%; top: 55%;
+  transform: rotate(10deg); mask: var(--print);
+}
+@media (hover: hover) and (pointer: fine) {
+  .story-photo button:last-child:hover { transform: rotate(2deg) scale(1.04) }
+}
+.mosaic { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; grid-auto-rows: min(42vw, 17dvh, 240px) }
+.mosaic button { overflow: hidden; position: relative; border-radius: 12px }
+.mosaic button:first-child { grid-column: span 2 }
+.mosaic svg { position: absolute; bottom: 16px; right: 16px; color: white; width: 20px; opacity: 0; transition: opacity .3s; filter: drop-shadow(0 1px 4px #000a) }
+.mosaic img { transition: transform .6s }
+.mosaic button:hover svg, .mosaic button:focus-visible svg { opacity: 1 }
+.mosaic button:hover img { transform: scale(1.055) }
+#reviews { text-align: center; padding-block: clamp(50px, 5.5vw, 90px); border-top: 1px solid var(--line) }
+.stars { display: flex; gap: 5px; color: #bd5625; justify-content: center }
+.quote { display: grid; align-items: center; min-height: 218px }
+.quote figure { padding: 1.25rem 0 }
+blockquote { max-width: 30em; margin: auto; font-size: clamp(1.5rem, 2.7vw, 2.65rem); font-weight: 460; line-height: 1.28; letter-spacing: -.03em }
+figcaption { margin-top: 1.35rem; font-weight: 730; font-size: .94rem }
+#reviews .controls { gap: clamp(12px, 2vw, 36px) }
+#reviews .text-link { font-size: clamp(.76rem, 3.4vw, .95rem) }
+.contact-links { display: grid; justify-items: start }
+.contact-links a { min-height: 44px; font-size: clamp(.89rem, 1.25vw, 1.125rem); gap: .9rem; font-weight: 630 }
+.contact-links svg { color: var(--rust) }
+#hours { border-block: 1px solid var(--line); padding-block: 1.55rem; margin: 1.6rem 0 2rem; font-size: .93rem }
+.hours > div { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .4rem }
+.hours > div:first-child { margin-bottom: .8rem }
+.hours > div:last-child { margin-top: .3rem }
+.status { display: inline-flex; align-items: center; gap: 8px; font-size: .83rem; font-weight: 730; color: #983717 }
+.status::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor }
+.status.open { color: #356033 }
+#location { text-align: center }
+.map { height: clamp(220px, min(67vw, 34dvh), 510px); overflow: hidden; border-radius: 20px; margin-bottom: .6rem; background: #ddd8c7 }
+.map button, iframe { width: 100%; height: 100%; border: 0; position: relative }
+.map img { filter: brightness(.72) }
+.map .btn { position: absolute; inset: 0; margin: auto; height: fit-content; width: fit-content; background: var(--paper); color: var(--green) }
+.map button:hover .btn { transform: translateY(-3px) }
+.footer-row, .credit, .socials { display: flex; align-items: center; justify-content: space-between }
+.footer-row { flex-direction: column; padding-block: 2.5rem; gap: 1.35rem }
+.socials { gap: .6rem }
+footer nav a:hover { color: #efba79 }
+.credit { gap: .75rem; padding-block: 1.5rem; font-size: clamp(.72rem, 2.8vw, .84rem); border-top: 1px solid #ffffff38; color: #f3eddf }
+.credit a:hover { text-decoration: underline }
+html:has(dialog[open]) { overflow: hidden }
+dialog { margin: auto; color: var(--green); border: 0; padding: 0; max-width: 100%; max-height: 95dvh; background: var(--paper) var(--texture) }
+dialog[open] { animation: arrive .25s ease-out }
+dialog::backdrop { background: #0b1c13a1; backdrop-filter: blur(6px) }
+.modal-content { position: relative }
+.close { position: absolute; top: 15px; right: 15px; z-index: 1; border-color: var(--line) }
+.reservation { width: min(100%, 490px); border-radius: 24px 24px 0 0; margin-bottom: 0 }
+.reservation .modal-content { padding: 3.2rem 6.5% calc(1.25rem + env(safe-area-inset-bottom)); text-align: center }
+.reservation h2 { font-size: clamp(2rem, 8.5vw, 2.9rem); margin: .5em 0 .35em }
+.reservation p { font-size: .95rem }
+.booking-hours { margin-block: 1.3rem; border-block: 1px solid var(--line); padding: 1rem; font-size: .92rem; line-height: 1.85 }
+.phone-number { display: block; font: 650 clamp(1.38rem, 6vw, 1.85rem)/1.3 var(--font); letter-spacing: -.035em; user-select: all; margin-bottom: 1.2rem }
+.reservation .btn { width: 100% }
+.copy { min-height: 48px; font-size: .88rem; margin-top: .5rem }
+.lightbox { width: min(95vw, 610px); max-height: 96dvh; border-radius: 16px; overscroll-behavior: contain }
+.lightbox::backdrop { background: #10251bbb; backdrop-filter: blur(12px) }
+.lightbox .modal-content { display: grid; grid-template-rows: minmax(150px, 1fr) auto; height: min(94dvh, 120vw + 265px) }
+@media (aspect-ratio < 1/1) {
+  .lightbox.wide .modal-content { height: min(94dvh, 67vw + 235px, 730px) }
+}
+@media (max-width: 610px) and (aspect-ratio < 1/1) {
+  .lightbox:not(.full) { width: 100%; margin-bottom: 0; border-radius: 18px 18px 0 0 }
+  .lightbox:not(.full) .album { padding-bottom: calc(clamp(16px, 5vw, 30px) + env(safe-area-inset-bottom)) }
+}
+.lightbox .close, .viewer svg { background: var(--paper); color: var(--green); box-shadow: 0 2px 12px #10251b26 }
+.lightbox .close:hover { background: var(--green); color: white }
+.viewer { position: relative; min-width: 0; min-height: 0; overflow: hidden; cursor: zoom-in }
+.viewer img { position: absolute; inset: 0; object-position: center 57%; animation: develop .35s ease-out }
+@keyframes develop { from { opacity: .65; transform: scale(1.02) } }
+.viewer svg { position: absolute; bottom: 15px; right: 15px; width: 44px; height: 44px; padding: 12px; border-radius: 50% }
+.album { display: flex; flex-direction: column; padding: clamp(16px, 5vw, 30px); min-width: 0 }
+.album h2 { font-size: clamp(1.25rem, 5.5vw, 2rem); line-height: 1.12; min-height: 2.24em; margin: .4em 0 .75em; text-wrap: pretty }
+.album .controls { display: flex; justify-content: space-between; gap: 14px }
+.album .counter { margin: 0; text-shadow: none; font-variant-numeric: tabular-nums }
+.album .counter i { background: var(--rust) }
+.thumbnails { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: clamp(6px, .65vw, 12px); margin-top: clamp(14px, 2.5dvh, 32px) }
+.thumbnails button { aspect-ratio: 1; border-radius: 5px; min-width: 0 }
+.thumbnails img { border-radius: inherit }
+.thumbnails button[aria-current] { outline: 2px solid var(--rust); outline-offset: 2px }
+.thumbnails button:hover { transform: translateY(-3px) }
+@media (min-aspect-ratio: 1/1) {
+  .lightbox { width: min(94vw, 180dvh, 1580px) }
+  .lightbox .modal-content { height: min(92dvh, 74vw, 940px); grid-template: 1fr / 60% 40% }
+  .album { justify-content: center; position: relative; padding: 0 10% }
+  .album h2 { font-size: clamp(1.22rem, min(2.8vw, 5dvh), 3.15rem); min-height: 3.36em; margin: .5em 0 }
+  .album .controls { justify-content: flex-start; gap: clamp(12px, 1.5vw, 30px) }
+  .album .counter i { width: min(4vw, 58px) }
+  .thumbnails { position: absolute; inset: auto 10% 7% }
+}
+@media (max-height: 480px), (min-aspect-ratio: 1/1) and (max-width: 680px) {
+  .album { padding: 12px }
+  .album .eyebrow, .thumbnails, .album .counter i { display: none }
+  .album h2 { font-size: 1.1rem; min-height: 0; margin-block: 40px 12px }
+  .album .controls { gap: 8px }
+}
+.lightbox.full { width: fit-content; background: transparent; border-radius: 8px }
+.full .modal-content { height: auto; display: block }
+.full .viewer { display: block; cursor: zoom-out }
+.full .viewer img { position: static; width: auto; height: auto; max-width: 98vw; max-height: 96dvh; object-fit: contain }
+.full .album { position: absolute; inset: 50% 12px auto; transform: translateY(-50%); padding: 0; pointer-events: none }
+.full .album > :not(.controls), .full .counter { display: none }
+.full .controls { justify-content: space-between }
+.full .circle { pointer-events: auto; background: var(--paper); color: var(--green); border: 0 }
+@media (min-width: 540px) {
+  .reservation { margin-bottom: auto; border-radius: 24px }
+  .quote { min-height: clamp(190px, 16vw, 265px) }
+}
+@media (min-width: 760px) {
+  .section {
+    --space: clamp(24px, 12dvh - 48px, 105px);
+    --panel: calc(var(--available) - 2 * var(--space));
+    min-height: var(--available);
+    padding-block: var(--space);
+  }
+  #gallery { display: flex; flex-direction: column; justify-content: center }
+  .section h2 { font-size: clamp(2.15rem, min(4.8vw, 7.6dvh), 4.6rem) }
+  .duo { grid-template-columns: 1fr 1fr; gap: 6%; align-items: center; align-content: center }
+  #menu, #about .duo, #gallery { width: min(93%, 1600px); --space: clamp(18px, 4dvh, 56px) }
+  #menu { --menu-height: min(var(--panel), 61vw, 850px); gap: 4% }
+  .menu-photo { height: var(--menu-height); grid-area: 1/1 }
+  #menu > div:first-child { min-height: var(--menu-height); padding-top: clamp(0px, 10dvh - 67px, 38px) }
+  .story-photo { width: min(96%, var(--panel) * 1.35); height: min(var(--panel) * .92, 56vw, 820px); margin-bottom: min(var(--panel) * .06, 44px) }
+  .story-copy { max-width: 34rem; justify-self: center }
+  .mosaic { grid-template-columns: 1.5fr repeat(3, 1fr); grid-auto-rows: clamp(110px, min(23vw, (var(--panel) - 20dvh) / 2), 370px); gap: clamp(12px, 1.3vw, 22px) }
+  .mosaic button:first-child { grid-area: 1/1/3/2 }
+  .map { height: min(var(--panel) - 60px, 45vw, 580px) }
+  .footer-row { flex-direction: row; padding-block: 3rem }
+}
+@media (min-width: 1150px) {
+  #about .duo { grid-template-columns: 40% 54% }
+}
+@media (min-width: 760px) and (max-height: 730px) {
+  .section h2 { font-size: clamp(2rem, 6.4dvh, 3rem); margin-bottom: .4em }
+  .story-copy p { font-size: 1rem; line-height: 1.55; margin-bottom: .85rem }
+  .switch { margin-bottom: .95rem }
+  .switch button { min-height: 40px }
+  .dishes { line-height: 1.4; margin-top: .65rem }
+  .dishes li { padding-block: 5px }
+  .dishes li::before { top: calc(.7em + 5px) }
+  .contact-links a { min-height: 36px; font-size: .94rem }
+  #hours { margin: 1rem 0; padding-block: .9rem }
+  .hours > div:first-child { margin-bottom: .45rem }
+}
+@media (min-width: 760px) and (max-height: 565px) {
+  .section { --space: 16px }
+  #menu { --menu-height: min(var(--panel), 50vw); grid-template-columns: 40% 1fr; gap: 4% }
+  .section .eyebrow { display: none }
+  .section h2 { margin-top: 0 }
+  .switch { margin-bottom: 12px }
+  .switch button { padding-block: 0 6px; gap: 2px }
+  .drinks { column-gap: .6rem; font-size: .94rem }
+  .dishes li { padding-block: 4px }
+  .dishes li::before { top: calc(.7em + 4px) }
+  .story-copy p { line-height: 1.45; font-size: .94rem }
+}
+@media (max-width: 759px) {
+  .section { padding-block: clamp(26px, 4dvh, 40px) }
+  .duo { gap: 22px }
+  .switch { margin-bottom: 18px }
+  .dishes li { padding-block: 6px }
+  .dishes li::before { top: calc(.75em + 6px) }
+  .story-copy p { line-height: 1.55; margin-bottom: .8rem }
+  .mosaic { grid-auto-rows: min(42vw, 16dvh) }
+  #hours { padding-block: 1rem; margin-block: 1rem }
+  .drinks li { font-size: .89rem; padding-block: 4px }
+  .map { height: clamp(180px, 23dvh, 300px) }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { scroll-behavior: auto }
+  *, *::before, *::after { animation: none !important; transition: none !important }
+}

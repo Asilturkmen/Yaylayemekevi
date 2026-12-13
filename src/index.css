@@ -1,24 +1,243 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+:root {
+  --paper: #fcf8ee;
+  --green: #203e30;
+  --rust: #b54622;
+  --muted: #51594e;
+  --line: #223c3029;
+  --font: 'Inter Variable', Arial, sans-serif;
+  --texture: url('./assets/grain.svg');
+  --header: 72px;
+  --gutter: 5.5vw;
+  font: 450 16px/1.6 var(--font);
+  color: var(--green);
+  background: var(--paper) var(--texture);
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--header);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+*, *::before, *::after { box-sizing: border-box }
+body, ul, h1, h2, h3, figure, p, blockquote, dialog { margin: 0 }
+ul { list-style: none; padding: 0 }
+a, button { color: inherit; text-decoration: none; cursor: pointer; touch-action: manipulation }
+button { font: inherit; padding: 0; background: none; border: none }
+button, a { transition: color .2s, background-color .2s, transform .2s, border-color .2s }
+:focus-visible { outline: 3px solid #cc712d; outline-offset: 4px }
+::selection { background: #f1c29f; color: #203e30 }
+img { width: 100%; height: 100%; display: block; object-fit: cover }
+.contents { display: contents }
+svg { display: block; flex: none }
+.lucide { stroke-width: 1.8 }
+.wrap { width: min(calc(100% - 2 * var(--gutter)), 1360px); margin-inline: auto }
+.skip, .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.skip:focus { z-index: 100; inset: 1rem auto auto 1rem; width: auto; height: auto; clip-path: none; padding: 1rem; background: white }
+.btn, .circle, .actions, .controls, .eyebrow, .text-link { display: inline-flex; align-items: center; justify-content: center }
+.btn, .circle {
+  background: var(--green);
+  color: var(--paper);
+  min-height: 48px;
+  font-size: clamp(.77rem, 3.6vw, .96rem);
+  font-weight: 750;
+  border-radius: 99px;
+  border: 1px solid transparent;
+  line-height: 1.25;
+  gap: .55em;
+  padding: .8em clamp(12px, 4.4vw, 28px);
+}
+.btn:hover { background: #385b42; transform: translateY(-2px) }
+.btn svg { width: 1.23em; height: 1.23em; stroke-width: 2 }
+.accent { background: var(--rust) }
+.accent:hover { background: #983717 }
+.outline, .circle { background: transparent; color: inherit; border-color: currentColor }
+.outline:hover, .circle:hover { background-color: var(--green); color: var(--paper); border-color: var(--green) }
+.circle { width: 44px; height: 44px; min-height: 44px; padding: 0 }
+.circle svg { width: 21px; height: 21px }
+.actions, .controls { gap: 10px }
+.actions { flex-wrap: wrap }
+.text-link { font-size: .92rem; font-weight: 750; gap: .4rem; min-height: 44px }
+.text-link svg { width: 18px; transition: transform .25s }
+.text-link:hover svg { transform: translate(2px,-3px) }
+.text-link:hover, .contact-links a:hover { color: var(--rust) }
+.eyebrow {
+  display: flex; justify-content: flex-start; gap: .66em; font-weight: 800;
+  color: var(--rust); font-size: clamp(.67rem, 2.9vw, .8rem); text-transform: uppercase; letter-spacing: .15em;
+}
+.eyebrow svg { stroke-width: 2.25 }
+.eyebrow:empty { display: none }
+.eyebrow:not(:has(svg))::before { content: ''; width: 34px; height: 1.5px; background: currentColor }
+h1, h2, h3, blockquote { line-height: 1.08; font-weight: 690; letter-spacing: -.045em; text-wrap: balance }
+h2 { font-size: clamp(2.35rem, 5vw, 4.6rem); margin: .28em 0 .55em }
+h3 { font-size: clamp(1.2rem, 1.65vw, 1.55rem); letter-spacing: -.025em }
+p { color: var(--muted) }
+.fade { animation: arrive .4s ease-out }
+@keyframes arrive { from { opacity: .4; transform: translateY(5px) } }
+header {
+  position: sticky; top: 0; z-index: 10; background: var(--paper) var(--texture);
+  border-bottom: 1px solid var(--line); height: var(--header);
+}
+.toolbar, .tools, .brand, .language button, .languages a, .hamburger, nav ul { display: flex; align-items: center }
+.toolbar { height: 100%; justify-content: space-between }
+.brand { gap: .2em; font: 810 clamp(1.6rem, 6.9vw, 2.1rem)/.96 var(--font); letter-spacing: -.06em }
+.brand svg { width: 1.9em }
+.brand small { display: block; text-align: center; margin: .5em 0 0 .18em; font: 790 .28em/1 var(--font); letter-spacing: .245em }
+.tools { gap: 8px }
+.language { position: relative; font-weight: 750; font-size: .85rem }
+.language button, .hamburger { height: 44px; justify-content: center; gap: .35rem }
+.hamburger { width: 40px; margin-right: -7px }
+.hamburger svg { width: 27px; height: 27px }
+.languages, header nav {
+  position: absolute; top: 100%; background: var(--paper) var(--texture);
+  box-shadow: 0 15px 28px #342a1a1a; border: 1px solid var(--line);
+}
+.languages { right: 0; width: 148px; padding: 6px; border-radius: 14px }
+.languages a { justify-content: space-between; padding: .7rem; border-radius: 9px }
+.languages a:hover { background: #2538290e }
+.languages a[aria-current] { color: var(--rust) }
+.book { min-height: 42px; padding: 0; width: 42px }
+.book span { display: none }
+.book svg { height: 17px; width: 17px }
+header nav { display: none; inset-inline: 0; padding: 1rem var(--gutter); max-height: calc(100dvh - var(--header)); overflow: auto }
+header nav.shown { display: block }
+nav ul { flex-wrap: wrap; justify-content: center; gap: 0 1.5rem }
+nav a { display: block; padding-block: .8rem; font-weight: 650; font-size: .93rem; position: relative }
+header nav ul { display: block }
+header nav a { font: 640 1.4rem/1.35 var(--font) }
+header nav a[aria-current], header nav a:hover { color: var(--rust) }
+#hero { position: relative; isolation: isolate; overflow: hidden; background: var(--paper) var(--texture) }
+.intro { text-align: center; padding: clamp(35px, 9vw, 65px) 0 clamp(48px, 12vw, 78px); position: relative; z-index: 2 }
+.intro .eyebrow { justify-content: center }
+h1 {
+  font-size: clamp(3.6rem, 16.4vw, 6.3rem);
+  line-height: .98; font-weight: 740; letter-spacing: -.066em;
+  margin: .31em 0 .34em;
+}
+h1 span { display: block; position: relative; width: fit-content; margin: 0 auto .025em }
+h1 svg { position: absolute; width: .48em; top: -.02em; right: -.55em; fill: #ca5a28 }
+.intro p { margin: 0 auto; color: #41483a; max-width: 27em; line-height: 1.6; font-size: clamp(.95rem, 3.99vw, 1.17rem); text-wrap: pretty }
+.intro .actions { margin-top: 1.55rem }
+.land { position: absolute; height: auto; width: 96%; bottom: 0; opacity: .5; mix-blend-mode: multiply; display: none }
+.cover { position: relative; height: clamp(300px, 83vw, 500px); margin-top: -24px; --edge: 36px; color: white }
+.slides, .slide, .slides::after { position: absolute; inset: 0 }
+.slides {
+  background: var(--green);
+  mask: url('./assets/edge-mobile.svg') top / 100% var(--edge) no-repeat,
+    linear-gradient(black,black) bottom / 100% calc(100% - var(--edge) + 1px) no-repeat;
+}
+.cover:focus-within .slide { animation: arrive .35s ease-out }
+.slides::after { content: ''; background: linear-gradient(0deg, #180d0085, transparent 32%); pointer-events: none }
+.slide img { object-position: 56% 52% }
+.slide img[src*="herosection"] { object-position: 65% 63% }
+.stamp {
+  width: clamp(84px, 22vw, 115px); position: absolute; z-index: 3; top: -18px; right: 4%; transform: rotate(12deg);
+  color: var(--green); filter: drop-shadow(0 3px 5px #160b011c); pointer-events: none;
+}
+.stamp text { font-size: 11.5px; text-anchor: middle; font-weight: 800; text-transform: uppercase; letter-spacing: .145em }
+.cover .controls { position: absolute; right: var(--gutter); bottom: 20px }
+.counter { display: flex; gap: 12px; align-items: center; margin-right: 10px; font-size: .9rem; font-weight: 700; text-shadow: 0 1px 3px #0007 }
+.counter i { height: 1px; width: clamp(42px, 4.5vw, 72px); background: currentColor }
+.cover .circle { background: #1a110b38; backdrop-filter: blur(6px); border-color: #fffe }
+.cover .circle:hover, footer .circle:hover, .lightbox .circle:hover { background: var(--paper); color: var(--green); border-color: var(--paper) }
+.strip, footer { background: var(--green) var(--texture); color: var(--paper) }
+.strip .wrap { display: grid; padding-block: 10px }
+.strip a, .strip button { display: flex; gap: 1.1rem; align-items: center; padding-block: 15px; text-align: left }
+.strip .wrap > * + * { border-top: 1px solid #ffffff30 }
+.strip span { display: grid; gap: 2px; font-size: .87rem; color: #f7f1e2 }
+.strip strong { font: 650 1.24rem/1.25 var(--font); color: var(--paper); letter-spacing: -.025em }
+.strip svg:first-child { width: 29px; height: 29px; stroke-width: 1.45; color: #efba79 }
+.strip svg:last-child { margin-left: auto; opacity: .8; width: 19px; transition: transform .25s }
+.strip .wrap > *:hover svg:last-child { transform: translate(3px,-3px) }
 
-@layer base {
-  html {
-    scroll-behavior: smooth;
+@media (max-width: 370px) {
+  .language button svg:first-child { display: none }
+  .actions .btn { font-size: .745rem; padding: .85em 1em }
+  .actions { gap: 7px }
+  .stamp { top: -10px }
+}
+@media (min-width: 500px) {
+  .book { padding: 0 19px; width: auto; font-size: .87rem }
+  .book span { display: inline }
+  .tools { gap: 1.25rem }
+  .btn:not(.book) { min-height: 55px }
+  .actions { gap: 15px }
+}
+@media (min-width: 760px) {
+  :root {
+    --header: clamp(62px, min(8.6vw, 10.6dvh), 104px);
+    --gutter: 6vw;
+    --available: calc(100dvh - var(--header));
   }
-
-  /* Hareket azaltma tercihi olan kullanicilar icin animasyonlari kapat. */
-  @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
-
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-    }
+  .welcome { min-height: var(--available); display: grid; grid-template-rows: 1fr auto }
+  .brand { font-size: clamp(1.9rem, 2.5vw, 2.45rem) }
+  .book { min-height: 48px; font-size: .93rem; padding-inline: 1.5em }
+  #hero { display: flex; align-items: center }
+  .intro { text-align: left; padding: 3dvh 0 min(11vw, 15dvh, 192px); pointer-events: none }
+  .intro > * { pointer-events: auto; width: fit-content }
+  .intro .eyebrow { font-size: clamp(.7rem, .92vw, .87rem); letter-spacing: .17em }
+  h1 { font-size: min(7.85vw, max(3rem, 15dvh - 20px), 126px); margin: .275em 0 .25em -.045em; line-height: .95; width: max-content }
+  h1 span { margin-inline: 0; margin-bottom: 0 }
+  .intro p { margin: 0; font-size: clamp(.96rem, min(1.38vw, 2.35dvh), 1.35rem); max-width: min(36vw, 26em); line-height: 1.55 }
+  .intro .actions { margin-top: clamp(14px, 3.4dvh, 40px) }
+  .actions .btn { min-height: clamp(44px, 7dvh, 55px) }
+  .actions .btn { padding-inline: clamp(17px, 1.88vw, 32px); font-size: clamp(.82rem, 1.07vw, 1.04rem) }
+  .cover { position: absolute; width: 55%; margin: 0; inset: 0 0 0 auto; height: auto; --edge: 9vw }
+  .slides { mask: url('./assets/edge.svg') left / var(--edge) 100% no-repeat,
+    linear-gradient(black,black) right / calc(100% - var(--edge) + 1px) 100% no-repeat }
+  .land { display: block; width: min(57%, 960px); height: min(11vw, 15dvh, 185px); object-fit: fill; bottom: -1px; left: -3vw; opacity: .62 }
+  .stamp { top: auto; right: auto; left: -2%; bottom: 10%; width: clamp(85px, min(11vw, 17dvh), 166px); transform: rotate(-13deg) }
+  .cover .controls { bottom: 6%; right: max(var(--gutter), (100vw - 1360px)/2) }
+  .cover .circle { width: 48px; height: 48px }
+  .strip .wrap { grid-template-columns: 1fr 1.26fr 1fr; padding-block: clamp(12px, 5dvh - 12px, 40px) }
+  .strip a, .strip button { padding: 0 3.3vw; gap: clamp(12px, 1.36vw, 24px) }
+  .strip a:first-child { padding-left: 0 }
+  .strip button { padding-right: 0 }
+  .strip .wrap > * + * { border-top: none; border-left: 1px solid #ffffff38 }
+  .strip span { font-size: clamp(.76rem, 1.02vw, 1rem); gap: .27rem; text-wrap: balance }
+  .strip strong { font-size: clamp(1.1rem, 1.5vw, 1.5rem) }
+  .strip svg:first-child { width: clamp(28px, 2.6vw, 40px); height: auto }
+  .strip svg:last-child { display: none }
+}
+@media (min-width: 760px) and (max-width: 940px) {
+  .intro .actions { gap: .5rem }
+  .intro .btn { padding-inline: 12px }
+  .strip a, .strip button { padding-inline: 2vw; gap: 9px }
+}
+@media (min-width: 760px) and (max-height: 620px) {
+  .intro { padding-block: 2dvh 11dvh }
+  .intro p { font-size: .93rem; line-height: 1.4 }
+  .intro .actions { margin-top: 14px }
+  .intro .btn { font-size: .85rem; padding-block: .65em }
+  .land { height: min(13dvh, 8vw) }
+  .strip .wrap { padding-block: 10px }
+  .strip strong { font-size: 1.1rem }
+  .strip span { gap: 0; font-size: .8rem }
+}
+@media (min-width: 760px) and (orientation: portrait) {
+  #hero { flex-direction: column; justify-content: space-between }
+  .intro { text-align: center; padding: 3dvh 0 4dvh }
+  .intro .eyebrow, h1, h1 span, .intro p { margin-inline: auto }
+  .intro p { max-width: 27em; font-size: 1.06rem }
+  h1 { font-size: min(10vw, 8.5dvh) }
+  .cover { width: 100%; position: relative; inset: auto; flex: 1; min-height: 250px; --edge: 42px }
+  .slides { mask: url('./assets/edge-mobile.svg') top / 100% var(--edge) no-repeat,
+    linear-gradient(black,black) bottom / 100% calc(100% - var(--edge) + 1px) no-repeat }
+  .land { display: none }
+  .stamp { top: -8px; left: auto; right: 5% }
+  .strip .wrap { padding-block: 18px }
+}
+@media (min-width: 1040px) {
+  .hamburger { display: none }
+  .tools { order: 1; gap: clamp(20px, 2.2vw, 40px) }
+  header nav { display: block; position: static; border: none; box-shadow: none; background: none; padding: 0; overflow: visible }
+  header nav ul { display: flex; gap: clamp(23px, 2.65vw, 48px) }
+  header nav a { font: 620 clamp(.89rem, 1.08vw, 1.02rem)/1.45 var(--font) }
+  header nav a[aria-current]::after {
+    content: ''; position: absolute; inset: auto 0 3px; transform: rotate(-3deg);
+    border-top: 3px solid currentColor; height: 6px; border-radius: 50%;
   }
+  .strip svg:last-child { display: block }
+}
+@media (min-width: 1650px) {
+  .cover { width: calc(50% + 80px); --edge: 148px }
+  .land { left: calc(50% - 900px); mask-image: linear-gradient(90deg,transparent,black 12%) }
+  .strip a, .strip button { padding-inline: 65px }
 }

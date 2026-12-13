@@ -78,7 +78,7 @@ const ResponsiveImage = ({ name, alt, sizes, className, priority = false }: Prop
         height={meta.height}
         className={className}
         loading={priority ? 'eager' : 'lazy'}
-        fetchPriority={priority ? 'high' : 'auto'}
+        {...(priority ? { fetchpriority: 'high' } : {})}
         decoding={priority ? 'sync' : 'async'}
         // Türev inene kadar bulanık önizleme göster; yüklenince görselin kendisi üzerini kapatır.
         style={{

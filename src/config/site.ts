@@ -32,7 +32,7 @@ export const site = {
   foundingYear: 2018,
   phone: {
     /** Ekranda gorunen bicim. */
-    display: '+90 533 847 1010',
+    display: '+90 533 847 10 10',
     /** tel: linki ve schema icin E.164. */
     e164: '+905338471010',
   },

@@ -169,7 +169,7 @@ const seo = (): Plugin => ({
             injectTo: 'head',
           },
 
-          { tag: 'meta', attrs: { name: 'theme-color', content: '#14532d' }, injectTo: 'head' },
+          { tag: 'meta', attrs: { name: 'theme-color', content: '#fcf8ee' }, injectTo: 'head' },
           { tag: 'meta', attrs: { name: 'author', content: site.name }, injectTo: 'head' },
           {
             tag: 'meta',
@@ -259,7 +259,7 @@ const seo = (): Plugin => ({
 });
 
 export default defineConfig({
-  plugins: [react(), seo(), preloadHero('herosection', '100vw')],
+  plugins: [react(), seo(), preloadHero('sofra', '(min-width: 850px) 56vw, 100vw')],
   build: {
     rollupOptions: {
       // Her dil kendi HTML giris noktasi; JS ve CSS paketleri paylasilir.

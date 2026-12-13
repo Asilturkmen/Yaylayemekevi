@@ -1,42 +1,37 @@
+import { useState } from 'react';
+import { t } from './i18n';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
+import Menu from './components/Menu';
 import About from './components/About';
-import Gallery from './components/Gallery';
-import Location from './components/Location';
+import Gallery, { PhotoViewer, type Photo } from './components/Gallery';
 import Reviews from './components/Reviews';
-import Contact from './components/Contact';
+import Contact, { Reservation, VisitStrip } from './components/Contact';
 import Footer from './components/Footer';
-import { t } from './i18n';
 
-function App() {
+export default function App() {
+  const [booking, setBooking] = useState(false);
+  const [photo, setPhoto] = useState<Photo | null>(null);
+  const reserve = () => setBooking(true);
+
   return (
-    <div className="min-h-screen">
-      {/*
-        Klavye kullanicilari icin atlama linki: Tab'a ilk basista gorunur,
-        navbardaki tum menu ogelerini atlayip dogrudan icerige gecirir.
-      */}
-      <a
-        href="#icerik"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[60] focus:rounded-full focus:bg-green-700 focus:px-5 focus:py-3 focus:text-white focus:shadow-lg focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-white"
-      >
-        {t.nav.skipToContent}
-      </a>
-
-      <Navbar />
-
-      {/* Bolum id ve aria-labelledby tanimlari bilesenlerin kendi <section> etiketlerinde. */}
-      <main id="icerik">
-        <Hero />
-        <About />
-        <Gallery />
-        <Location />
+    <>
+      <a className="skip" href="#main">{t.nav.skip}</a>
+      <Navbar reserve={reserve} />
+      <main id="main">
+        <div className="welcome">
+          <Hero />
+          <VisitStrip reserve={reserve} />
+        </div>
+        <Menu onOpen={setPhoto} />
+        <About onOpen={setPhoto} />
+        <Gallery onOpen={setPhoto} />
         <Reviews />
-        <Contact />
+        <Contact reserve={reserve} />
       </main>
-
       <Footer />
-    </div>
+      {photo && <PhotoViewer photo={photo} close={() => setPhoto(null)} />}
+      {booking && <Reservation close={() => setBooking(false)} />}
+    </>
   );
 }
-
-export default App;

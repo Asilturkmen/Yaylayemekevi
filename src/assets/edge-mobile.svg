@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 50" width="600" height="50" preserveAspectRatio="none">
+  <filter id="paper" x="-10%" y="-50%" height="200%" width="120%">
+    <feTurbulence type="fractalNoise" baseFrequency=".12" numOctaves="4" seed="2" result="grain"/>
+    <feDisplacementMap in="SourceGraphic" in2="grain" scale="24" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <path fill="white" filter="url(#paper)" d="M-20 32L60 24L112 27Q150 23 208 26T335 20L398 19Q441 24 489 16L635 10V80H-20Z"/>
+</svg>

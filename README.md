@@ -111,3 +111,9 @@ Bu proje özel bir proje olup, tüm hakları saklıdır.
 *Yayla Yemek Evi - Doğa ve Gelenek Buluşuyor*
 
 </div>
+
+<p align="center">
+  <a href="https://asilturkmen.com"><img src="docs/asilturkmen.svg" height="44" alt="asilturkmen.com"></a>
+  &nbsp;
+  <a href="https://buymeacoffee.com/turkmenasil"><img src="docs/buy-me-a-coffee.png" height="44" alt="Bana bir kahve ısmarla"></a>
+</p>

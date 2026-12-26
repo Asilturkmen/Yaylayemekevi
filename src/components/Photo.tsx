@@ -29,6 +29,8 @@ const srcSet = (name: PhotoName, ext: 'avif' | 'webp') =>
 type Props = {
   name: PhotoName;
   phone?: PhotoName;
+  /** phone fotografinin kullanildigi genislik. */
+  phoneMedia?: string;
   alt: string;
   /** Kirpma dahil kapladigi en. Sinirlar style.css'teki gibi em: buyuk yaziyla da dogru dosya secilsin. */
   sizes: string;
@@ -39,10 +41,10 @@ type Props = {
   priority?: boolean;
 };
 
-const Photo = ({ name, phone, alt, sizes, className, position, priority = false }: Props) => {
+const Photo = ({ name, phone, phoneMedia = PHONE_MEDIA, alt, sizes, className, position, priority = false }: Props) => {
   const { width, height } = placeholders[name];
   // <source> kendi olcusunu tasir, yoksa gec yuklenen telefon fotografi sayfayi iter.
-  const tall = phone && { media: PHONE_MEDIA, sizes, ...placeholders[phone] };
+  const tall = phone && { media: phoneMedia, sizes, ...placeholders[phone] };
   return (
     <picture>
       {phone && (

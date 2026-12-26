@@ -6,7 +6,7 @@ import { renderToString } from 'react-dom/server';
 import { build, defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { site, SCHEMA_WEEKDAYS, formattedAddress } from './src/config/site';
-import { PHONE_MEDIA, SCENE_SIZES } from './src/config/media';
+import { SCENE_SIZES, TALL_SCENE_MEDIA } from './src/config/media';
 import { LANGUAGES, DEFAULT_LANGUAGE, type Translation } from './src/i18n/languages';
 
 const OG_IMAGE = `${site.url}/og-image.jpg`;
@@ -181,10 +181,9 @@ const seo = (): Plugin => ({
           { tag: 'meta', attrs: { name: 'keywords', content: language.seo.keywords }, injectTo: 'head' },
           { tag: 'link', attrs: { rel: 'canonical', href: pageUrl }, injectTo: 'head' },
 
-          // Tarayici ikonlari. SVG modern tarayicilarda kullanilir; .ico
-          // eski tarayicilar ve dogrudan /favicon.ico isteyen araclar icin.
-          { tag: 'link', attrs: { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }, injectTo: 'head' },
-          { tag: 'link', attrs: { rel: 'icon', sizes: '48x48', href: '/favicon.ico' }, injectTo: 'head' },
+          // Tarayici ikonlari. SVG burada verilmez: tarayici onu secer, 16 pikselde sahanla yumurta birbirine
+          // karisir. .ico icindeki 16 piksellik cizim buna gore hazirlanir (scripts/generate-icons.mjs).
+          { tag: 'link', attrs: { rel: 'icon', sizes: '16x16 32x32 48x48', href: '/favicon.ico' }, injectTo: 'head' },
           { tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' }, injectTo: 'head' },
           { tag: 'link', attrs: { rel: 'manifest', href: '/site.webmanifest' }, injectTo: 'head' },
 
@@ -208,7 +207,7 @@ const seo = (): Plugin => ({
             injectTo: 'head',
           },
 
-          { tag: 'meta', attrs: { name: 'theme-color', content: '#12160a' }, injectTo: 'head' },
+          { tag: 'meta', attrs: { name: 'theme-color', content: '#fcf2e4' }, injectTo: 'head' },
           { tag: 'meta', attrs: { name: 'author', content: site.name }, injectTo: 'head' },
           // iPhone saatleri telefon numarasi sanip baglantiya cevirir, React de sayfayi devralamaz.
           { tag: 'meta', attrs: { name: 'format-detection', content: 'telephone=no' }, injectTo: 'head' },
@@ -303,8 +302,8 @@ export default defineConfig({
   // Alt bilgideki yil: sayfa onceden uretildigi icin tarayicinin yili degil, derlemenin yili.
   define: { __YEAR__: new Date().getFullYear() },
   plugins: [react(), seo(), preloadOpening([
-      { slug: 'acilis', media: `not all and ${PHONE_MEDIA}` },
-      { slug: 'acilis-telefon', media: PHONE_MEDIA },
+      { slug: 'acilis', media: `not all and ${TALL_SCENE_MEDIA}` },
+      { slug: 'acilis-telefon', media: TALL_SCENE_MEDIA },
     ]), prerender()],
   build: {
     // Kucuk fotograflar HTML ve JS'e gomulmesin: telefonda once yazi, sonra gorulen fotograf iner.

@@ -1,19 +1,32 @@
 /*
  * Once telefon: kurallar telefon icin yazildi, genis ekranlar en altta min-width ile uzerine ekler.
- * Renkler acilis fotografindan: bahcenin golgesi ve bardaktaki cay. Gerekce DESIGN.md icinde.
+ * Renkler acilis fotografinin gunes vuran yerlerinden: keten zemin, ceviz yazi, fenerin bali. Koyu zemin yok.
+ * Gerekce DESIGN.md icinde.
  */
 :root {
-  --shade: #12160a;
-  --ink: #1f2a19;
-  --muted: #56604d;
-  --page: #fbf9f2;
-  --card: #fffefb;
-  --tint: #edebdc;
-  --cream: #f7f3e6;
-  --dim: #c4c3b2;
-  --glass: #f7f3e624;
-  --honey: #e9a23b;
+  --ground: #fcf2e4;
+  --page: #fdf8ef;
+  --card: #fffdf8;
+  --tint: #f3e5ce;
+  --ink: #35221a;
+  --muted: #6b5546;
+  --cream: #fdf6e9;
+  --line: #35221a33;
+  --hover: #35221a14;
+  --honey: #d98a1e;
+  --copper: #b0532a;
   --wood: #46362c;
+  /* Cerceve. Cubuk ve telefon menusu acilisin zemininde, alt bilgi ayni rengin bir ton koyusunda. */
+  --bar-ground: var(--ground);
+  --bar-ink: var(--ink);
+  --bar-outline: #35221a73;
+  --bar-hover: #35221a1f;
+  --footer-ground: #e9d1ae;
+  --footer-ink: var(--ink);
+  --footer-muted: #5c4433;
+  --footer-line: #35221a40;
+  --footer-accent: #a85a12;
+  /* Logonun (.mark) boyu ve en/boy orani. Oran icons.tsx icindeki viewBox ile ayni olmali: 28/53. */
   --edge: clamp(1rem, 4.6vw, 5.5rem);
   /* Yazi alaninin eni: tek satirda kalmasi gereken yazi, harfi cok buyuten okuyucuda buna gore durur. */
   --inner: calc(100vw - 2 * var(--edge));
@@ -111,18 +124,9 @@ a {
   color: inherit;
 }
 
-/* Klavye odagi: krem zeminde murekkep, koyu zeminde krem. */
 :focus-visible {
-  outline: 3px solid var(--focus, var(--ink));
+  outline: 3px solid var(--ink);
   outline-offset: 3px;
-}
-
-.skip,
-.header,
-.sheet,
-.scene,
-.footer {
-  --focus: var(--cream);
 }
 
 /* Kenari kesilen ya da fotografin ustunde duran ogede cizgi iceride. */
@@ -166,7 +170,8 @@ h2 {
   left: 0.75rem;
   padding: 0.75rem 1.25rem;
   border-radius: var(--control);
-  background: var(--cream);
+  background: var(--ink);
+  color: var(--cream);
 }
 
 .skip:not(:focus) {
@@ -201,20 +206,14 @@ h2 {
   transform: scale(0.98);
 }
 
-.button-cream {
-  background: var(--cream);
-  color: var(--ink);
+.button-solid {
+  background: var(--ink);
+  color: var(--cream);
 }
 
-/* Ikinci dugme: dolgusuz, bulundugu zeminin yazi renginde. */
+/* Ikinci dugme: dolgusuz, ince cerceveli. */
 .button-line {
-  box-shadow: inset 0 0 0 1.5px currentColor;
-}
-
-.scene .button-line,
-.sheet .button-line {
-  background: var(--glass);
-  box-shadow: inset 0 0 0 1.5px #f7f3e67a;
+  box-shadow: inset 0 0 0 1.5px #35221a80;
 }
 
 .actions {
@@ -278,28 +277,28 @@ h2 {
 }
 
 /*
- * Cerceve: ust cubuk, telefon menusu ve alt bilgi. Ucu de ayni koyu zeminde, ayni marka ve ayni baglantilarla.
- * Bulunulan yerin altinda ince bir cizgi durur.
+ * Cerceve: ust cubuk, telefon menusu ve alt bilgi. Ucu de ayni marka, ayni baglantilar ve ayni kenarlarla.
+ * Bulunulan yerin altinda ince bir cizgi durur. Renkler yalniz --bar-* ve --footer-* degiskenlerinden gelir.
  */
 
 .header {
-  position: absolute;
+  position: sticky;
   z-index: 3;
-  inset: 0 0 auto;
+  top: 0;
   display: flex;
   align-items: center;
   height: var(--bar);
   padding: 0 var(--edge);
-  color: var(--cream);
-  transition: background-color 200ms;
+  background: var(--bar-ground);
+  color: var(--bar-ink);
 }
 
-.header-fixed {
-  position: fixed;
-}
-
-.header-solid {
-  background: var(--shade);
+/* Cubuk fotografin ustunde duracaksa: yazi krem, arkasinda yalniz yukaridan inen yumusak golge. */
+.header-photo {
+  --bar-ground: linear-gradient(#1c110bb8, #1c110b66 60%, transparent);
+  --bar-ink: var(--cream);
+  --bar-outline: #fdf6e999;
+  --bar-hover: #fdf6e92e;
 }
 
 .header-end {
@@ -318,8 +317,7 @@ h2 {
   min-height: 2.25rem;
   padding: 0 0.75rem;
   border-radius: var(--control);
-  background: var(--glass);
-  box-shadow: inset 0 0 0 1px #f7f3e65c;
+  box-shadow: inset 0 0 0 1px var(--bar-outline);
   font-size: 1rem;
   font-weight: 560;
   text-decoration: none;
@@ -337,29 +335,37 @@ h2 {
   height: 1.1em;
 }
 
-/* Telefonda ad iki satir: yaninda rezervasyon ve menu dugmesine yer kalsin. */
+/*
+ * Isaret ile iki satirlik ad ayni boyda. Ad yazinin rengini alir. Koyu zeminde yalniz --copper acilir (#cc6f3c),
+ * yumurtanin iki rengi her zeminde ayni.
+ */
 .brand {
+  --size: min(2.25rem, 9.6vw);
   display: flex;
+  flex: none;
   align-items: center;
-  gap: 0.5rem;
-  font: 700 min(1.125rem, 5.4vw) / 0.98 var(--display);
-  letter-spacing: -0.025em;
+  gap: 0.55rem;
   text-decoration: none;
 }
 
-.brand > span {
-  width: min-content;
-}
-
-.brand-rest {
-  white-space: nowrap;
-}
-
-.mark {
-  height: 2.5rem;
+.mark,
+.sign-name {
+  display: block;
+  height: var(--size);
   width: auto;
-  flex: none;
-  overflow: visible;
+  fill: currentColor;
+}
+
+.mark .pan {
+  fill: var(--copper);
+}
+
+.mark .egg {
+  fill: #fff7e8;
+}
+
+.mark .yolk {
+  fill: #eda02b;
 }
 
 .header > .links,
@@ -414,8 +420,8 @@ h2 {
   padding: 0;
   border: 0;
   border-radius: 0 0 1.5rem 1.5rem;
-  background: var(--shade);
-  color: var(--cream);
+  background: var(--ground);
+  color: var(--ink);
 }
 
 /* dialog bilmeyen eski tarayici kapali menuyu de gosterirdi. */
@@ -424,7 +430,7 @@ h2 {
 }
 
 .sheet::backdrop {
-  background: #12160ab3;
+  background: #35221a99;
 }
 
 .sheet-body {
@@ -440,7 +446,7 @@ h2 {
 
 .sheet .links a {
   min-height: 3.5rem;
-  border-bottom: 1px solid #f7f3e626;
+  border-bottom: 1px solid var(--line);
   font-size: 1.2rem;
 }
 
@@ -448,9 +454,12 @@ h2 {
   margin: 1.25rem 0 0.5rem;
 }
 
-.sheet .actions .button,
-.sheet .languages li {
+.sheet .actions .button {
   flex: 1 1 0;
+}
+
+.sheet .languages {
+  justify-content: space-between;
 }
 
 .sheet .languages a {
@@ -469,93 +478,86 @@ h2 {
 }
 
 /*
- * Alt bilgi: ust cubugun esi, ayni kenarlara yaslanir. Ustte marka, bolumler, diller ve hesaplar, ince cizginin
- * altinda telif ve siteyi gelistiren. Telefonda uc bolum ile uc dil alt alta ayni uc sutunda durur.
+ * Alt bilgi, bilinen duzende: solda marka ve numara, yaninda uc kisa sutun (bolumler, diller, hesaplar), ince cizginin
+ * altinda siteyi gelistiren ve telif. Ilk sutun sol kenara, son sutun sag kenara yaslanir.
  */
 .footer {
   padding: 1.5rem var(--edge) 1.25rem;
-  background: var(--shade);
-  color: var(--cream);
+  background: var(--footer-ground);
+  color: var(--footer-ink);
   font-size: max(15px, 0.9375rem);
 }
 
+.footer :focus-visible {
+  outline-color: currentColor;
+}
+
+/* Yazisini cok buyuten okuyucuda sutunlar alta gecer, tasmaz. */
 .footer-top {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   justify-content: space-between;
-  gap: 0.75rem 0.5rem;
+  gap: 0 1rem;
 }
 
-.footer-side {
-  display: contents;
-}
-
-.footer .brand {
-  font-size: min(1.25rem, 5.1vw);
-}
-
-.footer .brand > span {
-  width: auto;
-}
-
-.footer .brand small {
-  display: block;
-  margin-top: 0.35rem;
-  color: var(--dim);
-  font: 440 max(15px, 0.875rem) / 1.2 'Onest Variable', 'Onest Yedek', sans-serif;
-  letter-spacing: 0;
-}
-
-.footer .links,
-.footer .languages {
-  order: 1;
-  display: flex;
-  flex-wrap: wrap;
+.footer .brand,
+.footer .fact {
   width: 100%;
 }
 
-.footer .links > *,
-.footer .languages > * {
-  flex: 0 0 33.33%;
-  min-width: max-content;
+/* Kucuk satir adin altinda baslar, isaret yalniz adla hizali. */
+.footer .brand {
+  --size: min(2.5rem, 10.5vw);
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: start;
 }
 
-.footer .languages {
-  margin-top: -0.75rem;
-  color: var(--dim);
+.footer .brand small {
+  grid-column: 2;
+  margin-top: 0.2rem;
+  color: var(--footer-muted);
+  font: 460 max(15px, 0.9375rem) / 1.2 'Onest Variable', 'Onest Yedek', sans-serif;
+  letter-spacing: 0;
 }
 
-.footer .languages a {
-  justify-content: flex-start;
-  padding: 0;
-  font-size: max(15px, 0.875rem);
-  font-weight: 440;
+.footer .fact {
+  min-height: 2.75rem;
+  gap: 0.6rem;
+  margin: 0.4rem 0 0.5rem;
+  font-size: min(1.25rem, var(--inner) / 12);
 }
 
-.footer .languages [aria-current] {
-  color: var(--cream);
-  text-decoration-color: var(--honey);
+/* Ahize isaretin eninde: numara, adin tam altinda baslar. */
+.footer .fact .icon {
+  width: calc(min(2.5rem, 10.5vw) * 1.364);
 }
 
+.footer .links,
+.footer .languages,
 .footer-accounts {
-  display: flex;
-  gap: 0.25rem;
+  display: block;
+}
+
+.footer-top li a,
+.footer .links a {
+  justify-content: flex-start;
+  min-height: 2.5rem;
+  padding: 0;
+  font-weight: 520;
 }
 
 .footer-accounts a {
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 1px #f7f3e657;
-  transition: background-color 150ms;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-decoration: underline 2px transparent;
+  text-underline-offset: 0.45em;
+  transition: text-decoration-color 180ms;
 }
 
-.footer-accounts .icon {
-  width: 1.45rem;
-  height: 1.45rem;
+.footer .languages [aria-current] {
+  text-decoration-color: var(--footer-accent);
 }
 
 .footer-end {
@@ -563,14 +565,14 @@ h2 {
   flex-direction: column;
   align-items: flex-start;
   margin-top: 0.75rem;
-  padding-top: 0.5rem;
-  border-top: 1px solid #f7f3e633;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--footer-line);
 }
 
 /* Siteyi gelistiren acikca okunur ama duz yazidir: kutusu, isareti yok. */
 .credit {
   order: -1;
-  padding-block: 0.65rem;
+  padding-block: 0.5rem;
   font-size: 1rem;
   text-decoration: none;
 }
@@ -583,44 +585,58 @@ h2 {
   display: flex;
   flex-wrap: wrap;
   gap: 0.15rem 1.5rem;
-  color: var(--dim);
-  font-size: max(13px, 0.75rem);
+  color: var(--footer-muted);
+  font-size: max(13px, 0.8125rem);
   text-wrap: pretty;
 }
 
-/* Acilis ve "Hakkimizda": ayni masa, once ve sonra. Telefonda dikey fotograf altta, yazi ustunde. */
+/*
+ * Acilis ve "Hakkimizda": ayni masa, once ve sonra. Fotograf sahnenin tamamidir, yazi icindeki gunesli yerde durur.
+ * Telefonda ve tablette: yazi gokyuzunde, altinda insanlar, en altta dugmeler. Gokyuzunun ustu birebir --ground
+ * renginde biter, bu yuzden ust cubukla fotograf arasinda cizgi yoktur.
+ *   --sky     fotografin ustundeki bos gokyuzu, enin kati (agaclarin basladigi yer)
+ *   --people  gokyuzunun altinda kalani, enin kati
+ */
 
 .scene {
+  --sky: 0.7;
+  --people: 1.2125;
   position: relative;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
-  /* Yazi, fotografta basi en yukarida duran seyden (tabela) once biter. */
-  padding-bottom: 101vw;
-  background: var(--shade);
-  color: var(--cream);
+  background: var(--ground);
 }
 
 .scene-about {
-  padding-bottom: 106vw;
+  --sky: 0.6;
+  --people: 1.18;
+}
+
+.scene picture {
+  position: relative;
+  flex: 1 1 calc(var(--people) * 100vw);
+  order: 1;
+  max-height: calc(var(--people) * 100vw);
+  /* Yukari dogru acik (gokyuzu yazinin arkasina uzanir), alti dugmelerden once kesilir. */
+  clip-path: inset(-100vw 0 0);
 }
 
 .scene-photo {
   position: absolute;
-  inset: auto 0 -12vw;
+  top: calc(var(--sky) * -100vw);
   width: 100%;
-  mask-image: linear-gradient(transparent, #000 18%);
-}
-
-.scene-about .scene-photo {
-  bottom: 0;
 }
 
 .scene-text {
-  position: relative;
-  padding: calc(var(--bar) + 1rem) var(--edge) 0;
+  display: contents;
 }
 
-.scene-about .scene-text {
-  padding-top: var(--space);
+.scene-words {
+  position: relative;
+  z-index: 1;
+  margin-block: auto;
+  padding: clamp(0.75rem, 0.05 * var(--screen) - 0.9rem, 2.25rem) var(--edge) 0.5rem;
 }
 
 /* Yan tutulan telefonda baslik ilk ekrani kaplamasin, harfi buyuten okuyucuda da satira sigsin. */
@@ -646,18 +662,78 @@ h2 {
 
 .scene .lead {
   max-width: 25em;
-  margin-top: 0.9rem;
+  margin-top: 0.75rem;
+  text-wrap: balance;
 }
 
 .scene .actions {
-  margin-top: 1.2rem;
+  order: 2;
+  padding: clamp(0.8rem, 0.022 * var(--screen), 1.25rem) var(--edge) clamp(0.8rem, 0.026 * var(--screen), 1.5rem);
 }
 
+/* Numara telefonda burada degil alt bilgide yazar, ust cubuktaki dugme zaten arar. Tablette dugmelerin karsisinda. */
 .scene .fact {
-  display: flex;
-  width: fit-content;
-  min-height: 2.75rem;
-  margin-top: 0.6rem;
+  display: none;
+  position: absolute;
+  right: var(--edge);
+  bottom: calc(clamp(0.8rem, 0.026 * var(--screen), 1.5rem) + 0.35rem);
+}
+
+/* Telefonda ve tablette acilis tam bir ekrandir, menu ilk ekranda gorunmez. Basik ekranda masanin onu kesilir. */
+.scene-hero {
+  min-height: calc(var(--screen) - var(--bar));
+}
+
+.scene-hero picture {
+  flex-basis: 56vw;
+}
+
+@media (max-width: 599.98px) {
+  .scene-hero h1 {
+    font-size: clamp(min(2rem, 11.4vw), 0.06 * var(--screen), 11.4vw);
+  }
+}
+
+/* Cok kisa telefon ekrani: cay kadrajda kalsin diye yazi puslu agaclarin ustune iner. */
+@media (max-width: 599.98px) and (max-height: 36em) {
+  .scene-hero {
+    --sky: 0.87;
+    --people: 1.0425;
+  }
+
+  .scene-hero .lead {
+    margin-top: 0.5rem;
+    text-wrap: pretty;
+  }
+}
+
+/* Dar telefonda Rusca yazi uzun: fotograf biraz yukari ciksin ki cay dugmelerin altinda kalmasin. */
+@media (max-width: 22.499em) and (min-height: 36.01em) {
+  .scene-hero:lang(ru) {
+    --sky: 0.815;
+    --people: 1.0975;
+  }
+}
+
+/* Tablet: baslik olculu, ki altinda kisiler ve masadaki cay ayni ekrana sigsin. */
+@media (min-width: 600px) and (max-width: 56.24em) {
+  .scene-hero {
+    --sky: 0.82;
+    --people: 1.0925;
+  }
+
+  .scene-about {
+    --people: 1.05;
+  }
+
+  .scene h1,
+  .scene h2 {
+    font-size: min(3.9rem, 8.2vw);
+  }
+
+  .scene-words {
+    padding-top: clamp(1rem, 0.035 * var(--screen), 2.25rem);
+  }
 }
 
 /* Google puani: isletmenin Haritalar sayfasina gider. Yol tarifi dugmesinin yaninda, sigmazsa altinda. */
@@ -670,7 +746,7 @@ h2 {
   gap: 0.9rem;
   padding: 0.6rem 0.75rem;
   border-radius: var(--control);
-  background: var(--glass);
+  background: var(--hover);
   font-weight: 600;
   line-height: 1.3;
   text-decoration: none;
@@ -826,7 +902,7 @@ h2 {
   font: 620 1.0625rem/1.15 var(--display);
   letter-spacing: -0.01em;
   text-align: center;
-  text-shadow: 0 1px 4px var(--shade);
+  text-shadow: 0 1px 4px #1c110b;
   text-wrap: balance;
 }
 
@@ -912,7 +988,7 @@ h2 {
   border: 0;
   border-radius: 50%;
   background: var(--card);
-  box-shadow: 0 0.25rem 1rem #12160a59;
+  box-shadow: 0 0.25rem 1rem #35221a59;
   color: var(--ink);
   font-size: 1.25rem;
   cursor: pointer;
@@ -923,30 +999,20 @@ h2 {
 }
 
 @media (hover: hover) {
-  .book:hover {
-    background: #f7f3e640;
+  .button-solid:hover {
+    background: #4c3327;
   }
 
-  .button-cream:hover {
-    background: #fff;
-  }
-
+  .book:hover,
+  .rating:hover,
   .button-line:hover {
-    background: #1f2a1914;
-  }
-
-  .scene .button-line:hover,
-  .rating:hover {
-    background: #f7f3e640;
+    background: var(--bar-hover);
   }
 
   .links a:hover,
-  .languages a:hover {
-    text-decoration-color: currentColor;
-  }
-
+  .languages a:hover,
   .footer-accounts a:hover {
-    background: var(--glass);
+    text-decoration-color: currentColor;
   }
 
   .scene a.fact:hover,
@@ -956,7 +1022,7 @@ h2 {
   }
 
   .categories > :not(:checked) + label:hover {
-    background: #e0ddc8;
+    background: #ead7b9;
   }
 }
 
@@ -980,7 +1046,6 @@ h2 {
 
 @media (max-width: 22.499em) {
   .header .mark,
-  .footer .mark,
   .categories > label picture {
     display: none;
   }
@@ -992,29 +1057,9 @@ h2 {
   }
 }
 
-/* Tablet: yazi ustte, genis fotografin insanli tarafi altta. */
 @media (min-width: 600px) {
-  .scene {
+  .scene .fact {
     display: flex;
-    flex-direction: column;
-    padding: 0;
-  }
-
-  .scene picture {
-    order: 3;
-  }
-
-  .scene .scene-photo {
-    position: static;
-    height: min(68vw, var(--screen));
-    margin-top: -4vw;
-    object-fit: cover;
-    object-position: 100% 0;
-    mask-image: linear-gradient(transparent, #000 16%);
-  }
-
-  .scene-text {
-    z-index: 1;
   }
 
   .actions .button {
@@ -1117,37 +1162,40 @@ h2 {
   }
 }
 
-/* Tablet: marka solda, baglantilar ortada iki satir, hesaplar sagda. Altta telif solda, gelistiren sagda. */
+/* Tabletten sonra: marka ve numara solda, uc sutun yaninda, aralari esit. Altta telif solda, gelistiren sagda. */
 @media (min-width: 43em) {
+  .footer {
+    padding-block: 1.5rem 0.75rem;
+  }
+
   .footer-top {
     display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    gap: 0 1rem;
+    grid-template: auto 1fr / repeat(4, auto);
+    grid-auto-flow: column;
+    gap: 0 1.5rem;
   }
 
   .footer .brand,
-  .footer-accounts {
-    grid-row: 1 / 3;
+  .footer .fact {
+    width: auto;
   }
 
-  .footer .links,
-  .footer .languages {
-    grid-column: 2;
-    justify-content: center;
-    gap: 0 1.75rem;
-    width: auto;
+  .footer .fact {
+    align-self: end;
+    min-height: 1.9rem;
     margin: 0;
   }
 
-  .footer .links > *,
-  .footer .languages > * {
-    flex: none;
+  .footer .links,
+  .footer .languages,
+  .footer-accounts {
+    grid-row: span 2;
   }
 
-  .footer-accounts {
-    grid-column: 3;
-    justify-self: end;
-    gap: 0.5rem;
+  .footer-top li a,
+  .footer .links a {
+    min-height: 1.85rem;
+    font-size: 1rem;
   }
 
   .footer-end {
@@ -1156,29 +1204,24 @@ h2 {
     justify-content: space-between;
     gap: 2rem;
     margin-top: 1.1rem;
-    padding-top: 0.9rem;
+    padding-top: 0.6rem;
   }
 
   .credit {
     order: 0;
     flex: none;
   }
-}
-
-@media (min-width: 56.25em) {
-  .brand {
-    gap: 0.6rem;
-    font-size: 1.35rem;
-    line-height: 1;
-  }
 
   .brand > span {
     width: auto;
     white-space: nowrap;
   }
+}
 
-  .mark {
-    height: 2.4rem;
+@media (min-width: 56.25em) {
+  .brand {
+    --size: 2.75rem;
+    gap: 0.7rem;
   }
 
   .header-end {
@@ -1216,11 +1259,122 @@ h2 {
   .plates:not(.spread) span {
     font-size: 1.4rem;
   }
+
+  /*
+   * Tek sahne: fotograf ust cubugun altindaki ekrani kaplar, yazi soldaki gunesli bahcenin ustunde. Kadraj sag ustten
+   * tutulur: kisiler, tabela ve cay hep gorunur, pencereye gore alttan ve soldan kesilir.
+   */
+  .scene {
+    display: grid;
+    grid: minmax(0, 1fr) / 100%;
+    height: calc(min(var(--screen), 51vw) - var(--bar));
+    min-height: 28rem;
+  }
+
+  /* Sayfanin sonunda alt bilgiyle birlikte gorunur: boyu ondan kisa, yuzler ust cubugun altinda kalmaz. */
+  .scene-about {
+    height: calc(min(var(--screen), 51vw) - var(--bar) - 12.2rem);
+    min-height: 24rem;
+  }
+
+  .scene picture {
+    grid-area: 1 / 1;
+    max-height: none;
+    clip-path: none;
+  }
+
+  .scene .scene-photo {
+    inset: 0;
+    height: 100%;
+    object-fit: cover;
+    object-position: 100% 25%;
+  }
+
+  .scene-about .scene-photo {
+    object-position: 100% 0;
+  }
+
+  .scene .scene-text {
+    z-index: 1;
+    display: block;
+    grid-area: 1 / 1;
+    align-self: center;
+    justify-self: start;
+    padding: 2.5rem 0 0 var(--edge);
+  }
+
+  .scene-words {
+    margin: 0;
+    padding: 0;
+  }
+
+  .scene .actions {
+    margin-top: 1.4rem;
+    padding: 0;
+  }
+
+  /* Bu bahce daha genis, metin de daha uzun. */
+  .scene.scene-about .lead {
+    max-width: 35vw;
+    text-wrap: pretty;
+  }
+
+  /* Dugme ile puan yan yana durur ve sandalyeye degmez. */
+  .scene .rating {
+    gap: 0.7rem;
+    padding-inline: 0.9rem 1rem;
+  }
+
+  .scene .rating strong {
+    font-size: 2.1rem;
+  }
+
+  .scene .button-line,
+  .scene .rating {
+    background: #fffaf0b8;
+  }
+
+  .scene .fact {
+    position: static;
+    width: fit-content;
+    min-height: 2.75rem;
+    margin: 0.6rem 0 0;
+  }
+
+  /* Baslik bahcede kalir, evin diregine degmez. Yukseklik siniri basik pencerede yazinin sahneye sigmasini saglar. */
+  .scene h1 {
+    font-size: min(5.1vw, 0.11 * var(--screen));
+  }
+
+  .scene:lang(en) h1 {
+    font-size: min(4.95vw, 0.11 * var(--screen));
+  }
+
+  .scene:lang(ru) h1 {
+    font-size: min(4.7vw, 0.1 * var(--screen));
+  }
+
+  .scene h2 {
+    font-size: min(5vw, 0.11 * var(--screen));
+  }
+
+  .scene:lang(ru) h2 {
+    font-size: min(4.4vw, 0.11 * var(--screen));
+  }
+
+  .scene:lang(en) h2 {
+    font-size: min(4.6vw, 0.11 * var(--screen));
+  }
+
+  .scene .lead {
+    max-width: 29.5vw;
+    font-size: max(1.125rem, 1.32vw);
+  }
 }
 
 /*
- * Genis ekran: yazi fotografin bos sol tarafinda. Yukseklik genislige bagli, kadraj hep ayni.
- * Her bolum ust cubugun altindaki tek ekrana sigar, bu yuzden bolum bosluklari daha dar.
+ * Genis ekran: bolumler ust cubukta yazar. Her bolum cubugun altindaki tek ekrana sigar, bu yuzden bolum
+ * bosluklari daha dar.
  */
 @media (min-width: 68.75em) {
   :root {
@@ -1268,7 +1422,7 @@ h2 {
 
   .language-menu summary:hover,
   .language-menu[open] summary {
-    background: var(--glass);
+    background: var(--bar-hover);
   }
 
   .language-menu summary::-webkit-details-marker {
@@ -1288,21 +1442,16 @@ h2 {
     display: block;
     padding: 0.4rem 0.6rem 0.6rem;
     border-radius: var(--control);
-    background: var(--shade);
+    background: var(--card);
+    color: var(--ink);
     box-shadow:
-      0 0 0 1px #f7f3e626,
-      0 1rem 2.5rem #12160a66;
-  }
-
-  .scene {
-    display: block;
-    height: min(var(--screen), 51vw);
-    min-height: 34rem;
+      0 0 0 1px var(--line),
+      0 1rem 2.5rem #35221a33;
   }
 
   /* Bahcenin tamami tek bakista ve tek ekranda: buyuk avlu, yaninda ayni oranda dort fotograf. */
   .garden {
-    --row: clamp(10rem, min(15.4vw, (var(--screen) - var(--bar) - 2 * var(--space) - 8.5rem) / 2), 24rem);
+    --row: clamp(10rem, min(15.4vw, (var(--screen) - var(--bar) - 2 * var(--space) - 8.2rem) / 2), 24rem);
     grid: repeat(2, var(--row)) / 2fr 1fr 1fr;
     overflow: visible;
   }
@@ -1319,74 +1468,90 @@ h2 {
     grid-row: span 2;
   }
 
-  /* Baglantiyla gelince tamami ust cubugun altinda gorunur. */
-  .scene-about {
-    height: min(var(--screen) - var(--bar), 51vw);
-  }
+}
 
-  .scene .scene-photo {
-    position: absolute;
-    inset: 0;
-    height: 100%;
-    margin: 0;
-    object-position: 0 25%;
-    mask-image: none;
-  }
-
-  .scene-about .scene-photo {
-    object-position: 0 50%;
-  }
-
-  .scene .scene-text {
-    position: absolute;
-    left: 0;
-    bottom: clamp(2rem, 5vw, 5.5rem);
-    width: 39%;
-    padding-block: 0;
-    padding-right: 0;
-  }
-
-  /* Yukseklik siniri basik pencerede basligi ust cubuktan uzak tutar. */
-  .scene h1 {
-    font-size: min(5.35vw, 0.11 * var(--screen));
-  }
-
-  .scene:lang(en) h1 {
-    font-size: min(6vw, 0.11 * var(--screen));
-  }
-
-  .scene:lang(ru) h1 {
-    font-size: min(5.3vw, 0.1 * var(--screen));
-  }
-
-  /* Kapanista adamin dirsegi %37'de baslar, acilistaki sandalyeden daha solda. */
-  .scene.scene-about .scene-text {
-    width: 36.5%;
-  }
-
-  .scene h2 {
-    font-size: min(4.6vw, 0.11 * var(--screen));
-  }
-
-  .scene:lang(en) h2 {
-    font-size: min(4.1vw, 0.11 * var(--screen));
-  }
-
-  .scene .lead {
-    max-width: 22em;
-  }
-
-  /* Yol tarifi ile puan alt alta, ayni ende. */
-  .scene-about .actions {
+/* Ingilizce ve Rusca yazi uzun: dar pencerede puan dugmenin altina iner. */
+@media (min-width: 56.25em) and (max-width: 79.99em) {
+  .scene-about:not(:lang(tr)) .actions {
     display: grid;
     justify-content: start;
   }
+
+  /* Alt alta duran dugmelerle yazi en alcak sahneden tasiyordu: araliklar sikisir, baslik da yapraklara girmez. */
+  .scene.scene-about:not(:lang(tr)) .lead {
+    margin-top: 0.5rem;
+  }
+
+  .scene.scene-about:not(:lang(tr)) .actions {
+    gap: 0.4rem;
+    margin-top: 0.75rem;
+  }
+
+  .scene.scene-about:not(:lang(tr)) .button {
+    min-height: 3rem;
+  }
+
+  .scene.scene-about:not(:lang(tr)) .rating {
+    padding-block: 0.3rem;
+  }
 }
 
-/* 1792px'ten sonra Turkcesi yan yana sigar, oteki dillerin yazisi uzun. */
-@media (min-width: 112em) {
-  .scene-about:lang(tr) .actions {
-    display: flex;
+/* 900-999px: yan yana iki dugme sandalyeye ve adama biniyor, alt alta dururlar. */
+@media (min-width: 56.25em) and (max-width: 62.49em) {
+  .scene .actions {
+    display: grid;
+    justify-content: start;
+  }
+
+  .scene-hero .scene-text {
+    padding-top: 0.5rem;
+  }
+
+  /* Unlem evin koyu diregine tasmasin. */
+  .scene.scene-about:lang(ru) h2 {
+    font-size: 4.1vw;
+  }
+
+  .scene.scene-about:lang(tr) .lead {
+    margin-top: 0.5rem;
+  }
+
+  .scene.scene-about:lang(tr) .actions {
+    gap: 0.4rem;
+    margin-top: 0.75rem;
+  }
+
+  .scene.scene-about:lang(tr) .button {
+    min-height: 3rem;
+  }
+
+  .scene.scene-about:lang(tr) .rating {
+    padding-block: 0.3rem;
+  }
+}
+
+/* Rusca dugmeler daha uzun: acilista 1100px'e kadar alt alta, hemen ustunde ic boslugu dar. */
+@media (min-width: 62.5em) and (max-width: 68.74em) {
+  .scene-hero:lang(ru) .actions {
+    display: grid;
+    justify-content: start;
+  }
+
+  .scene-hero:lang(ru) .scene-text {
+    padding-top: 0.5rem;
+  }
+}
+
+/* Rusca, sandalyeye yaklasan iki aralik: dugmenin ic boslugu biraz dar. */
+@media (min-width: 68.75em) and (max-width: 71.99em) {
+  .scene-hero:lang(ru) .actions .button {
+    padding-inline: 0.8rem;
+  }
+}
+
+@media (min-width: 80em) and (max-width: 84.99em) {
+  .scene-about:lang(ru) .actions .button {
+    padding-inline: 0.8rem;
   }
 }
 
@@ -1465,37 +1630,34 @@ h2 {
 }
 
 /*
- * Alt bilginin ust satiri genis ekranda cubugun kendisi gibi: marka, ortada bolumler, sagda diller ve hesaplar.
- * 80em altinda uzun dilde bolumlerle diller birbirine yapisir, orada tabletin iki satiri kalir.
+ * Asil'in penceresi: sayfanin sonunda alt bilgi ile son sahne birlikte gorunur. Alt bilgi basik kalir ki
+ * sahnenin basligi cubugun altina girmesin.
  */
 @media (min-width: 80em) {
+  .footer {
+    padding-block: 1.1rem 0.4rem;
+  }
+
   .footer .brand {
-    font-size: 1.4rem;
+    --size: 3rem;
   }
 
-  .footer .mark {
-    height: 3rem;
+  .footer .fact {
+    font-size: 1.35rem;
   }
 
-  .footer .links {
-    grid-row: 1 / 3;
-    gap: 0 2rem;
-    font-size: 1.125rem;
+  .footer .fact .icon {
+    width: calc(3rem * 1.364);
   }
 
-  .footer-side {
-    grid-column: 3;
-    grid-row: 1 / 3;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: clamp(1.25rem, 1.8vw, 2rem);
+  /* Alt bilgi burada 12,1rem'e kadar: son sahneyle birlikte tam bir ekran eder. */
+  .scene-about {
+    height: calc(min(var(--screen), 51vw) - var(--bar) - 12.1rem);
   }
 
-  .footer .languages {
-    order: 0;
-    flex-wrap: nowrap;
-    gap: 0 clamp(1rem, 1.2vw, 1.5rem);
+  .footer-end {
+    margin-top: 0.8rem;
+    padding-top: 0.25rem;
   }
 }
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { useEffect, useRef, type MouseEvent } from 'react';
 import { WIDE_MEDIA } from '../config/media';
 import { SECTION_IDS } from '../config/sections';
 import { site, telHref } from '../config/site';
@@ -7,21 +7,6 @@ import { t } from '../i18n';
 import { Brand, SectionLinks } from './Frame';
 import { CloseIcon, MenuIcon, PhoneIcon, PinIcon } from './icons';
 import { LanguageMenu, Languages } from './Languages';
-
-/**
- * Ust cubugun sinifi. Hep gorunur: acilista fotografin ustunde saydam, sayfa kayinca ayni koyu zeminin dolusu.
- * Hazir HTML'de ise sayfanin basinda kalir, cunku kod gelmezse saydam cubuk krem zeminin ustunde okunmaz.
- */
-const useBar = () => {
-  const [bar, setBar] = useState('header');
-  useEffect(() => {
-    const update = () => setBar(window.scrollY > 24 ? 'header header-fixed header-solid' : 'header header-fixed');
-    update();
-    window.addEventListener('scroll', update, { passive: true });
-    return () => window.removeEventListener('scroll', update);
-  }, []);
-  return bar;
-};
 
 /**
  * Telefon menusu. Acan dugme bir baglanti: kod gelmeden once ve showModal bilmeyen eski telefonda (iOS 15.4 oncesi)
@@ -47,12 +32,11 @@ const useSheet = () => {
 };
 
 const Header = () => {
-  const bar = useBar();
   const active = useActiveSection(SECTION_IDS);
   const sheet = useSheet();
 
   return (
-    <header className={bar}>
+    <header className="header">
       <Brand />
       <SectionLinks label={t.nav.main} active={active} />
 
@@ -84,7 +68,7 @@ const Header = () => {
           </div>
           <SectionLinks label={t.nav.main} onClick={sheet.close} />
           <div className="actions">
-            <a className="button button-cream" href={telHref}>
+            <a className="button button-solid" href={telHref}>
               <PhoneIcon />
               {t.nav.call}
             </a>

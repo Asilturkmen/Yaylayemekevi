@@ -1,7 +1,7 @@
-import { mailHref, site } from '../config/site';
-import { t } from '../i18n';
+import { mailHref, site, telHref } from '../config/site';
+import { currentLanguage, t } from '../i18n';
 import { Brand, SectionLinks } from './Frame';
-import { FacebookIcon, InstagramIcon, MailIcon } from './icons';
+import { FacebookIcon, InstagramIcon, MailIcon, PhoneIcon } from './icons';
 import { Languages } from './Languages';
 
 /** Siteyi gelistiren. Isletme verisi olmadigi icin site.ts'e konmadi. */
@@ -14,31 +14,35 @@ const ACCOUNTS = [
 ];
 
 /**
- * Ust cubugun esi: ayni kenarlar, ayni siralanis (marka, bolumler, dil). Siteyi gelistiren altta acikca yazar.
+ * Ust cubugun esi: ayni kenarlar, ayni marka, ayni bolumler. Siteyi gelistiren altta acikca yazar.
  * Telefon menusu acilamazsa #alt-bilgi uzerinden bolumler ve diller yine erisilebilir.
  */
 const Footer = () => (
   <footer id="alt-bilgi" className="footer">
     <div className="footer-top">
       <Brand line={t.footer.line} />
+      <a className="fact" href={telHref}>
+        <PhoneIcon />
+        {site.phone.display[currentLanguage]}
+      </a>
       <SectionLinks label={t.footer.pages} />
-      <div className="footer-side">
-        <Languages />
-        <ul className="footer-accounts" aria-label={t.footer.follow}>
-          {ACCOUNTS.map(({ name, href, Icon }) => (
-            <li key={name}>
-              <a href={href} target="_blank" rel="noopener noreferrer" aria-label={name} title={name}>
-                <Icon />
-              </a>
-            </li>
-          ))}
-          <li>
-            <a href={mailHref} aria-label={t.footer.email} title={t.footer.email}>
-              <MailIcon />
+      <Languages />
+      <ul className="footer-accounts" aria-label={t.footer.follow}>
+        {ACCOUNTS.map(({ name, href, Icon }) => (
+          <li key={name}>
+            <a href={href} target="_blank" rel="noopener noreferrer">
+              <Icon />
+              {name}
             </a>
           </li>
-        </ul>
-      </div>
+        ))}
+        <li>
+          <a href={mailHref}>
+            <MailIcon />
+            {t.footer.email}
+          </a>
+        </li>
+      </ul>
     </div>
 
     <div className="footer-end">

@@ -3,17 +3,16 @@
  * ayni zemin, ayni marka, ayni baglantilar ve seciliyi gosteren ayni ince cizgi.
  */
 import { SECTIONS } from '../config/sections';
-import { TeaMark } from './icons';
+import { site } from '../config/site';
+import { PanMark, SignName } from './icons';
 
 type BrandProps = { line?: string; onClick?: () => void };
 
 export const Brand = ({ line, onClick }: BrandProps) => (
   <a className="brand" href="#top" onClick={onClick}>
-    <TeaMark />
-    <span>
-      Yayla <span className="brand-rest">Yemek Evi</span>
-      {line && <small>{line}</small>}
-    </span>
+    <PanMark />
+    <SignName name={site.name} />
+    {line && <small>{line}</small>}
   </a>
 );
 

@@ -5,7 +5,10 @@ export const WIDE_MEDIA = '(min-width: 68.75em)';
 export const PHONE_MEDIA = '(max-width: 599px)';
 
 /**
- * Iki sahnenin kapladigi en (style.css, .scene-photo): tablette fotografin yalniz insanli tarafi gorunur,
- * genis ekranda azicik kirpilir. On yukleme de bunu kullanir, farkli olsa iki dosya inerdi (vite.config.ts).
+ * Iki sahnenin dikey fotografi: yazinin ustte, kisilerin altta durdugu duzen (telefon ve tablet).
+ * style.css icindeki 56.25em sinirinin hemen alti.
  */
-export const SCENE_SIZES = `${PHONE_MEDIA} 100vw, (max-width: 68.74em) min(150vw, 220vh), 107vw`;
+export const TALL_SCENE_MEDIA = '(max-width: 56.24em)';
+
+/** Sahne her boyda ekrani boydan boya kaplar. On yukleme de bunu kullanir, farkli olsa iki dosya inerdi (vite.config.ts). */
+export const SCENE_SIZES = '100vw';

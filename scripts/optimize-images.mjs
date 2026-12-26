@@ -56,6 +56,8 @@ const FULL_WIDTH = ['acilis', 'kapanis'];
  */
 const quality = (slug, width) => {
   if (TABLE_WIDTHS[slug]) return slug === 'masa' ? 52 : 40;
+  // Dikey sahnelerin ustu duz gokyuzu: dusuk kalitede kare kare lekelenir.
+  if (/^(acilis|kapanis)-telefon$/.test(slug)) return width > 640 ? 58 : 64;
   const flat = slug.endsWith('-telefon') ? 640 : FULL_WIDTH.includes(slug) ? 2560 : 960;
   return width > flat ? 50 : 64;
 };

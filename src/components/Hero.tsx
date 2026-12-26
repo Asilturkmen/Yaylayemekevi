@@ -1,19 +1,21 @@
-import { SCENE_SIZES } from '../config/media';
+import { SCENE_SIZES, TALL_SCENE_MEDIA } from '../config/media';
 import { site, telHref } from '../config/site';
 import { currentLanguage, t } from '../i18n';
 import { PhoneIcon, PinIcon } from './icons';
 import Photo from './Photo';
 
 const Hero = () => (
-  <div id="top" className="scene">
-    <Photo name="acilis" phone="acilis-telefon" alt={t.hero.imageAlt} sizes={SCENE_SIZES} className="scene-photo" priority />
+  <div id="top" className="scene scene-hero">
+    <Photo name="acilis" phone="acilis-telefon" phoneMedia={TALL_SCENE_MEDIA} alt={t.hero.imageAlt} sizes={SCENE_SIZES} className="scene-photo" priority />
     <div className="scene-text">
-      <h1>
-        <span>{t.hero.title[0]}</span> <span>{t.hero.title[1]}</span>
-      </h1>
-      <p className="lead">{t.hero.tagline}</p>
+      <div className="scene-words">
+        <h1>
+          <span>{t.hero.title[0]}</span> <span>{t.hero.title[1]}</span>
+        </h1>
+        <p className="lead">{t.hero.tagline}</p>
+      </div>
       <div className="actions">
-        <a className="button button-cream" href="#menu">
+        <a className="button button-solid" href="#menu">
           {t.hero.menu}
         </a>
         <a className="button button-line" href={site.maps.directions} target="_blank" rel="noopener noreferrer">

@@ -1273,8 +1273,13 @@ h2 {
 
   /* Sayfanin sonunda alt bilgiyle birlikte gorunur: boyu ondan kisa, yuzler ust cubugun altinda kalmaz. */
   .scene-about {
-    height: calc(min(var(--screen), 51vw) - var(--bar) - 12.2rem);
+    height: calc(min(var(--screen), 51vw) - var(--bar) - 11.6rem);
     min-height: 24rem;
+  }
+
+  /* Erime seridi alt bilginin ust boslugunun yerini tutar; toplam boy degismez. */
+  .footer {
+    padding-top: 0.9rem;
   }
 
   .scene picture {
@@ -1292,6 +1297,19 @@ h2 {
 
   .scene-about .scene-photo {
     object-position: 100% 0;
+  }
+
+  /*
+   * Fotograf alt bilgiye cetvelle kesilmis gibi varmaz: net kalir, yalniz en alttaki serit alt bilginin rengine erir
+   * (--footer-ground ile ayni renk). Serit, alt bilginin kisaltilan ust boslugundan kazanilan yerde durur.
+   */
+  .scene-about picture::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 3rem;
+    background: linear-gradient(#e9d1ae00, #e9d1ae14 14%, #e9d1ae4d 34%, #e9d1ae99 54%, #e9d1aed9 72%, #e9d1ae 88%);
+    pointer-events: none;
   }
 
   .scene .scene-text {
@@ -1377,6 +1395,49 @@ h2 {
  * bosluklari daha dar.
  */
 @media (min-width: 68.75em) {
+  /*
+   * Acilis ust cubugun altina kadar uzanir: sayfanin basinda cubuk fotografin parcasidir, arkasinda yalniz yukaridan
+   * inen gunes rengi bir pus vardir. Kaydirinca cubuk kendi dolu zeminine gecer ve ince bir golgeyle ayrilir.
+   * Daha dar pencerede yazi cubugun altina sigmaz, orada cubuk dolu kalir.
+   */
+  .scene-hero {
+    height: min(var(--screen), 51vw - var(--bar));
+    margin-top: calc(-1 * var(--bar));
+  }
+
+  .scene-hero .scene-photo {
+    object-position: 100% 0;
+  }
+
+  .scene-hero .scene-text {
+    padding-top: calc(2.5rem + var(--bar));
+  }
+
+  .header {
+    box-shadow: 0 1px 0 #35221a14, 0 0.5rem 1.25rem -1rem #35221a59;
+    transition: background-color 0.25s, box-shadow 0.25s;
+  }
+
+  .header::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 -2.25rem;
+    background: linear-gradient(#fcf2e4e0, #fcf2e4c2 34%, #fcf2e48a 58%, #fcf2e438 80%, #fcf2e400);
+    opacity: 0;
+    transition: opacity 0.25s;
+    pointer-events: none;
+  }
+
+  .header-top {
+    background-color: transparent;
+    box-shadow: none;
+  }
+
+  .header-top::before {
+    opacity: 1;
+  }
+
   :root {
     --space: clamp(1.5rem, 2.4vw, 2.5rem);
   }
@@ -1635,7 +1696,7 @@ h2 {
  */
 @media (min-width: 80em) {
   .footer {
-    padding-block: 1.1rem 0.4rem;
+    padding-block: 0.35rem 0.4rem;
   }
 
   .footer .brand {
@@ -1652,7 +1713,7 @@ h2 {
 
   /* Alt bilgi burada 12,1rem'e kadar: son sahneyle birlikte tam bir ekran eder. */
   .scene-about {
-    height: calc(min(var(--screen), 51vw) - var(--bar) - 12.1rem);
+    height: calc(min(var(--screen), 51vw) - var(--bar) - 11.35rem);
   }
 
   .footer-end {

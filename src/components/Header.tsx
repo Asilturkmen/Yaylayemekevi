@@ -3,6 +3,7 @@ import { WIDE_MEDIA } from '../config/media';
 import { SECTION_IDS } from '../config/sections';
 import { site, telHref } from '../config/site';
 import { useActiveSection } from '../hooks/useActiveSection';
+import { useAtTop } from '../hooks/useAtTop';
 import { t } from '../i18n';
 import { Brand, SectionLinks } from './Frame';
 import { CloseIcon, MenuIcon, PhoneIcon, PinIcon } from './icons';
@@ -34,9 +35,10 @@ const useSheet = () => {
 const Header = () => {
   const active = useActiveSection(SECTION_IDS);
   const sheet = useSheet();
+  const atTop = useAtTop();
 
   return (
-    <header className="header">
+    <header className={atTop ? 'header header-top' : 'header'}>
       <Brand />
       <SectionLinks label={t.nav.main} active={active} />
 

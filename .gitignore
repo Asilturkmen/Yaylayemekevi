@@ -10,8 +10,9 @@ src/assets/optimized/*.webp
 # tsc -b derleme onbellegi
 *.tsbuildinfo
 
-# npm run images tarafindan uretilen sosyal medya onizleme gorseli
+# npm run images tarafindan uretilen, adi degismeyen iki gorsel: link onizlemesi ve Google isletme karti
 public/og-image.jpg
+public/avlu.jpg
 
 # npm run icons tarafindan uretilen ikonlar (favicon.svg kaynak, o takip edilir)
 public/favicon.ico

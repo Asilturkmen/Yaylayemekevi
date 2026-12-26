@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 72" preserveAspectRatio="none">
+  <defs>
+    <g id="grove" fill="currentColor">
+      <path d="M0 39c-8-2-5-27-1-39 3 10 8 36 2 39v6h-2Zm11 4c-6-4-3-21 0-28 2 6 7 25 2 28v3h-2Z"/>
+      <path d="M47 47q2-9-8-12c-10 2-13-6-6-9q0-5 8-5 2-7 12-4 5-2 9 4c7-1 13 9 5 11q-3 5-8 2-11 5-8 13Zm-3-13 5 4-1-6Zm7 2 5-4-4-1Z" fill-rule="evenodd"/>
+    </g>
+  </defs>
+  <path fill="#efede1" d="M0 38q142-31 310 3t310 9q133-35 302-11 175 31 290 2t228-13v44H0Z"/>
+  <path fill="#e4e4d6" d="M0 32q89 19 331 8 99-6 222 10 184 23 389 3t243-6q152 15 255-12v37H0Z"/>
+  <g color="#d8dac9" fill="currentColor">
+    <use href="#grove" transform="translate(107 5)"/>
+    <use href="#grove" transform="translate(1328 15) scale(-.78 .78)"/>
+    <path d="M0 41q113 4 205 15 235 6 432 7t510-5q173-3 293-21v35H0Z"/>
+  </g>
+</svg>

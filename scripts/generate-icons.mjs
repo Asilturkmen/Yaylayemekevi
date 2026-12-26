@@ -16,7 +16,7 @@ import sharp from 'sharp';
 const PUBLIC = 'public';
 const SOURCE = join(PUBLIC, 'favicon.svg');
 /** favicon.svg icindeki karonun rengi; seffaf olamayacak yerlerde zemin olur. */
-const TILE_BG = '#FAEFDA';
+const TILE_BG = '#1f3519';
 
 /**
  * opaque: seffaf pikselleri verilen renkle doldurur. resize'in background

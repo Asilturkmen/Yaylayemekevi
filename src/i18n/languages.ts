@@ -26,16 +26,3 @@ export const languageFromPath = (pathname: string): LanguageCode => {
   if (segment === 'en' || segment === 'ru') return segment;
   return DEFAULT_LANGUAGE;
 };
-
-/**
- * Sablondaki {anahtar} yer tutucularini doldurur.
- * fill('Fotograf {n} / {total}', { n: 2, total: 5 }) -> 'Fotograf 2 / 5'
- * Karsiligi olmayan yer tutucu oldugu gibi birakilir.
- */
-export const fill = (
-  template: string,
-  values: Record<string, string | number>
-): string =>
-  template.replace(/\{(\w+)\}/g, (match, key: string) =>
-    key in values ? String(values[key]) : match
-  );

@@ -1,146 +1,144 @@
 import type { Translation } from './tr';
 
-/** Ingilizce sozluk. Eksik anahtar birakilirsa TypeScript hata verir. */
 export const en: Translation = {
   code: 'en',
   htmlLang: 'en',
   locale: 'en_GB',
   name: 'English',
+  short: 'EN',
   path: '/en/',
 
   seo: {
-    title: 'Yayla Yemek Evi | Village Breakfast in Pamuklu - Iskele, North Cyprus',
+    title: 'Yayla Yemek Evi | Village breakfast in Pamuklu, North Cyprus',
     description:
-      'Traditional Cypriot village breakfast and home cooking in the countryside of Pamuklu, ' +
-      'North Cyprus. Serving fresh, home-grown produce since 2018.',
+      'Stop for a village breakfast or a home-cooked meal in Pamuklu, on the road to Karpaz. ' +
+      'Open Tuesday to Sunday, 8 am to midnight. Call +90 533 847 10 10.',
     keywords:
-      'village breakfast north cyprus, cypriot breakfast, Pamuklu, Iskele, TRNC, ' +
-      'traditional cypriot food, home cooking, restaurant north cyprus, where to eat Iskele',
+      'village breakfast, Turkish breakfast, Pamuklu, Iskele, Karpaz, North Cyprus, home cooking, restaurant',
   },
 
-  weekdays: [
-    'Sunday',
-    'Monday',
-    'Tuesday',
-    'Wednesday',
-    'Thursday',
-    'Friday',
-    'Saturday',
-  ],
+  weekdays: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
 
   nav: {
-    mainMenu: 'Main menu',
-    footerMenu: 'Footer menu',
-    skipToContent: 'Skip to content',
-    openMenu: 'Open menu',
-    closeMenu: 'Close menu',
-    reserve: 'Reservation',
-    languageLabel: 'Choose language',
-    home: 'Home',
-    about: 'About Us',
-    gallery: 'Gallery',
-    location: 'Location',
-    reviews: 'Reviews',
-    contact: 'Contact',
+    main: 'Main menu',
+    skip: 'Skip to content',
+    open: 'Open page menu',
+    close: 'Close',
+    language: 'Language',
+    menu: 'Menu',
+    garden: 'Our garden',
+    about: 'About us',
+    reserve: 'Book a table',
+    call: 'Call',
+  },
+
+  status: {
+    hours: '08:00 – 24:00',
+    openUntilMidnight: 'Open until midnight',
+    open: 'Open now',
+    closed: (time, day = 'today') => `Closed · Opens ${day} at ${time}`,
   },
 
   hero: {
-    tagline: 'Village Breakfast in the Heart of Nature',
-    description:
-      'Traditional Cypriot spread breakfast and natural flavours, surrounded by the countryside of Pamuklu.',
-    imageAlt: 'The garden of Yayla Yemek Evi surrounded by nature',
+    title: ['More tea', 'before you go?'],
+    tagline: 'Natural flavours and a village breakfast spread await you in Pamuklu, surrounded by nature',
+    menu: 'See the menu',
+    directions: 'Directions',
+    imageAlt: 'A man is getting up, car keys in hand, as someone sets another glass of tea in front of him.',
+  },
+
+  menu: {
+    title: 'Menu',
+    label: 'Menu sections',
+    breakfast: {
+      title: 'Breakfast',
+      items: [
+        ['yumurta', 'Eggs in a copper pan'],
+        ['borek', 'Su böreği (layered pastry)'],
+        ['hellim', 'Grilled halloumi'],
+        ['beyaz-peynir', 'White cheese'],
+        ['orgu-peyniri', 'Braided cheese'],
+        ['tereyagi', 'Butter'],
+        ['bal', 'Honey'],
+        ['recel', 'Three kinds of homemade jam'],
+        ['pekmez', 'Pear molasses'],
+        ['aci-sos', 'Hot sauce'],
+        ['siyah-zeytin', 'Black olives'],
+        ['cakistes', 'Cracked green olives'],
+        ['domates', 'Tomatoes'],
+        ['salatalik', 'Cucumber'],
+        ['patates', 'Chips'],
+        ['ekmek', 'Village bread'],
+        ['meyve', 'Fruit'],
+        ['kahve', 'Turkish coffee'],
+        ['cay', 'Unlimited tea'],
+      ],
+    },
+    dishes: [
+      {
+        title: 'Main dishes',
+        note: 'Served with salad and chips',
+        items: [
+          ['kofte', 'Grilled köfte'],
+          ['snitzel', 'Chicken schnitzel'],
+          ['izgara-tavuk', 'Grilled chicken'],
+          ['kofte-snitzel', 'Köfte and schnitzel'],
+        ],
+      },
+      {
+        title: 'Soups',
+        note: 'Served with salad and olives',
+        items: [
+          ['mercimek-corbasi', 'Lentil soup'],
+          ['yogurt-corbasi', 'Yoghurt soup'],
+          ['tavuk-corbasi', 'Chicken soup'],
+        ],
+      },
+      {
+        title: 'Light meals',
+        note: 'Choose a small or large menemen.',
+        items: [
+          ['menemen', 'Menemen'],
+          ['omlet', 'Omelette'],
+          ['salata', 'Salad'],
+          ['patates', 'Chips'],
+        ],
+      },
+    ],
+  },
+
+  review: {
+    score: '4.9',
+    count: '450+ reviews on Google',
+  },
+
+  garden: {
+    title: 'Our garden',
+    intro: 'If there’s a group of you, try one of the long tables.',
+    next: 'Next photo',
+    photos: [
+      ['avlu', 'Purple flowers grow beside the wooden pergola in the stone-paved courtyard.'],
+      ['masalar', 'Long wooden tables sit in the shade of the trees.'],
+      ['ev', 'A wooden Yayla Yemek Evi sign hangs over the door of the stone house.'],
+      ['findik', 'A bowl of hazelnuts and a pink rabbit-shaped nutcracker sit between two glasses of tea.'],
+      ['tabela', 'A wooden sign by the road reads Yayla Yemek Evi.'],
+    ],
   },
 
   about: {
-    title: 'About Us',
-    intro:
-      '{name} is a village restaurant where nature and traditional flavours meet. In Pamuklu ' +
-      'we serve home cooking and breakfasts prepared with our own fresh produce, for a meal ' +
-      'our guests remember.',
-    welcomeNote:
-      'We welcome everyone who walks through our door as a guest, not a customer. ' +
-      'You will not leave the table without tasting something on the house.',
-    features: [
-      {
-        title: 'Natural Produce',
-        description:
-          'Every morning we bring fresh, additive-free breakfast ingredients straight to your table.',
-      },
-      {
-        title: 'Traditional Flavours',
-        description: 'The authentic tastes of a Cypriot village breakfast, all homemade',
-      },
-      {
-        title: 'Family Warmth',
-        description: 'A friendly setting and the hospitality that makes the visit memorable',
-      },
-    ],
-    badgeSince: 'Since {year}',
-    badgeServing: 'at your service',
-    imageAlt: 'A village breakfast served in the open air at Yayla Yemek Evi',
-  },
-
-  gallery: {
-    title: 'Photo Gallery',
-    subtitle: 'Discover our natural flavours and welcoming setting',
-    groupLabel: 'Restaurant photos',
-    roleDescription: 'gallery',
-    previous: 'Previous photo',
-    next: 'Next photo',
-    photoStatus: 'Photo {n} of {total}: {alt}',
-    thumbLabel: 'Show photo {n}: {alt}',
-    alts: {
-      slide2: 'Plates of a traditional Cypriot spread breakfast',
-      slide3: 'A dining table set outdoors',
-      slide4: 'The village setting and garden',
-      slide5: 'Wooden table arrangement',
-      slide6: 'View over the natural garden',
-    },
-  },
-
-  location: {
-    title: 'How to Find Us',
-    addressTitle: 'Our Address',
+    title: ['Weren’t we', 'just leaving?'],
+    text: 'Our recipes come from the Black Sea region. We cook with Cypriot ingredients and grow some of them ourselves.',
     directions: 'Get directions',
-    hoursTitle: 'Opening Hours',
-    closed: 'Closed',
-    openNow: 'Open now',
-    closedNow: 'Closed now',
-    closesAt: 'Closes',
-    opensAt: 'Opens',
-    today: 'today',
-    todayTag: '(today)',
-    reservationHint: 'Booking is recommended, especially at weekends.',
-    openInMaps: 'Open in Google Maps',
-    mapTitle: 'location - Google Maps',
-  },
-
-  reviews: {
-    title: 'What Our Guests Say',
-    googleReviews: 'Google Reviews',
-    shareYours: 'Share your experience too',
-    writeReview: 'Write a Google Review',
-    languageNote: 'Reviews are shown in the language they were written in.',
-  },
-
-  contact: {
-    title: 'Contact',
-    subtitle: 'Call us for reservations and information',
-    phone: 'Phone',
-    email: 'Email',
-    address: 'Address',
-    facebook: 'Facebook',
-    instagram: 'Instagram',
-    followUs: 'Follow us',
-    reserveTitle: 'Make a Reservation',
-    reserveText:
-      'We recommend booking ahead, especially at weekends. ' +
-      'It would be our pleasure to host you in the heart of nature.',
-    callNow: 'Call Now',
+    imageAlt: 'The two guests are laughing at the same table, the car keys beside the empty tea glasses.',
   },
 
   footer: {
-    rights: 'All rights reserved.',
-    developedBy: 'Developed by {dev}',
+    line: 'See you next time.',
+    pages: 'On this page',
+    follow: 'Get in touch',
+    language: 'Language',
+    email: 'Email',
+    note: 'AI created both tea scenes and the bare table on the menu. The food photos are real.',
+    credit: 'Developed by {dev}',
   },
 };

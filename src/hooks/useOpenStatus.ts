@@ -5,15 +5,16 @@ import { getOpenStatus, type OpenStatus } from '../lib/hours';
 /**
  * Isletmenin su anki acik/kapali durumu. Dakikada bir yenilenir, boylece
  * sayfa uzun sure acik kalsa da gosterge dogru kalir.
+ *
+ * Ilk cizimde null: hazir HTML build aninda uretilir, ziyaretcinin saatini bilemez.
  */
-export const useOpenStatus = (): OpenStatus => {
-  const [status, setStatus] = useState<OpenStatus>(() => getOpenStatus(site.hours));
+export const useOpenStatus = (): OpenStatus | null => {
+  const [status, setStatus] = useState<OpenStatus | null>(null);
 
   useEffect(() => {
-    const timer = window.setInterval(
-      () => setStatus(getOpenStatus(site.hours)),
-      60_000
-    );
+    const update = () => setStatus(getOpenStatus(site.hours));
+    update();
+    const timer = window.setInterval(update, 60_000);
     return () => window.clearInterval(timer);
   }, []);
 

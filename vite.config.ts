@@ -1,7 +1,12 @@
+import { rm } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { defineConfig, type Plugin } from 'vite';
+import { pathToFileURL } from 'node:url';
+import { createElement } from 'react';
+import { renderToString } from 'react-dom/server';
+import { build, defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { site, SCHEMA_WEEKDAYS, formattedAddress } from './src/config/site';
+import { PHONE_MEDIA, SCENE_SIZES } from './src/config/media';
 import { LANGUAGES, DEFAULT_LANGUAGE, type Translation } from './src/i18n/languages';
 
 const OG_IMAGE = `${site.url}/og-image.jpg`;
@@ -16,53 +21,84 @@ const languageForHtml = (htmlPath: string): Translation => {
 };
 
 /**
- * Hero gorseli React render olduktan sonra kesfedilir; bu da LCP'yi
+ * Acilis fotografi React render olduktan sonra kesfedilir; bu da LCP'yi
  * JS'in inip calismasina baglar. Bu eklenti build ciktisindaki hashli
- * hero turevlerini bulup her HTML sayfasina preload olarak enjekte eder.
+ * turevleri bulup her HTML sayfasina preload olarak enjekte eder.
+ * Telefon ve genis ekran ayri fotograf kullandigi icin her biri kendi
+ * media kosuluyla eklenir; tarayici yalnizca birini indirir.
  *
  * order: 'post' sart -- ctx.bundle yalnizca generateBundle asamasinda dolu olur.
  */
-const preloadHero = (slug: string, sizes: string): Plugin => ({
-  name: 'preload-hero-image',
+const preloadOpening = (photos: { slug: string; media: string }[]): Plugin => ({
+  name: 'preload-opening-photo',
   apply: 'build',
   transformIndexHtml: {
     order: 'post',
     handler(html, ctx) {
-      if (!ctx.bundle) return html;
+      const files = Object.keys(ctx.bundle ?? {});
+      const tags = photos.flatMap(({ slug, media }) => {
+        const srcSet = files
+          .flatMap((fileName) => {
+            // ornek: assets/acilis-960-C1Q1RNS6.avif
+            const match = /([^/]+?)-(\d+)-[^/]{8}\.avif$/.exec(fileName);
+            return match?.[1] === slug ? [{ width: Number(match[2]), fileName }] : [];
+          })
+          .sort((x, y) => x.width - y.width)
+          .map(({ fileName, width }) => `/${fileName} ${width}w`)
+          .join(', ');
+        if (!srcSet) throw new Error(`${slug} turevleri yok. Once: npm run images`);
 
-      const prefix = `${slug}-`;
-      const srcSet = Object.keys(ctx.bundle)
-        .flatMap((fileName) => {
-          // ornek: assets/herosection-960-C1Q1RNS6.avif
-          const base = fileName.split('/').pop() ?? '';
-          if (!base.startsWith(prefix) || !base.endsWith('.avif')) return [];
-          const width = Number.parseInt(base.slice(prefix.length), 10);
-          return Number.isInteger(width) ? [{ width, fileName }] : [];
-        })
-        .sort((a, b) => a.width - b.width)
-        .map(({ fileName, width }) => `/${fileName} ${width}w`)
-        .join(', ');
-
-      // Turev yoksa (npm run images calismamis) preload atlanir.
-      if (!srcSet) return html;
-
-      return {
-        html,
-        tags: [
+        return [
           {
             tag: 'link',
             attrs: {
               rel: 'preload',
               as: 'image',
               type: 'image/avif',
+              media,
               imagesrcset: srcSet,
-              imagesizes: sizes,
+              imagesizes: SCENE_SIZES,
               fetchpriority: 'high',
             },
-            injectTo: 'head',
+            injectTo: 'head' as const,
           },
-        ],
-      };
+        ];
+      });
+      return { html, tags };
+    },
+  },
+});
+
+/**
+ * Sayfanin icerigini build sirasinda HTML'e yazar: JavaScript calismadan da
+ * okunur, tarayicida React ayni HTML'i devralir (src/main.tsx).
+ * Dil modul yuklenirken belirlendigi icin uygulama her sayfa icin ayri paketlenir.
+ */
+const prerender = (): Plugin => ({
+  name: 'prerender',
+  apply: 'build',
+  transformIndexHtml: {
+    order: 'post',
+    async handler(html, ctx) {
+      const { code, path } = languageForHtml(ctx.path);
+      const outDir = resolve(__dirname, 'dist/.prerender');
+      await build({
+        logLevel: 'warn',
+        define: { 'import.meta.env.VITE_PAGE_PATH': JSON.stringify(path) },
+        build: { ssr: 'src/App.tsx', outDir, copyPublicDir: false },
+      });
+      // Dosya her dilde ayni adda; sorgu, Node'un onceki dili onbellekten vermesini onler.
+      const { default: App } = await import(`${pathToFileURL(outDir)}/App.js?${code}`);
+      await rm(outDir, { recursive: true });
+
+      // Cloudflare HTML icindeki e-postalari gizlemek icin degistirir, React de sayfayi devralamaz.
+      const body = renderToString(createElement(App)).replace(
+        /<a [^>]*href="mailto:.*?<\/a>/g,
+        '<!--email_off-->$&<!--/email_off-->'
+      );
+      const root = '<div id="root">';
+      if (!html.includes(`${root}</div>`)) throw new Error(`${ctx.path} icinde bos ${root} yok`);
+      return html.replace(root, () => root + body);
     },
   },
 });
@@ -104,7 +140,8 @@ const restaurantSchema = (language: Translation) => ({
   inLanguage: language.htmlLang,
   telephone: site.phone.e164,
   email: site.email,
-  image: [OG_IMAGE],
+  // OG_IMAGE'daki kisiler gercek degil; Google'a isletmenin kendi fotografi verilir.
+  image: [`${site.url}/avlu.jpg`],
   address: {
     '@type': 'PostalAddress',
     streetAddress: site.address.street,
@@ -118,6 +155,7 @@ const restaurantSchema = (language: Translation) => ({
     longitude: site.geo.longitude,
   },
   hasMap: site.maps.place,
+  hasMenu: `${urlFor(language)}#menu`,
   sameAs: [site.social.instagram, site.social.facebook, site.maps.place],
   foundingDate: String(site.foundingYear),
   servesCuisine: ['Cypriot', 'Turkish', 'Breakfast'],
@@ -148,6 +186,7 @@ const seo = (): Plugin => ({
           { tag: 'link', attrs: { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }, injectTo: 'head' },
           { tag: 'link', attrs: { rel: 'icon', sizes: '48x48', href: '/favicon.ico' }, injectTo: 'head' },
           { tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' }, injectTo: 'head' },
+          { tag: 'link', attrs: { rel: 'manifest', href: '/site.webmanifest' }, injectTo: 'head' },
 
           // hreflang: Google'a uc dilin ayni sayfanin karsiliklari oldugunu soyler.
           ...LANGUAGES.map((alternate) => ({
@@ -169,8 +208,10 @@ const seo = (): Plugin => ({
             injectTo: 'head',
           },
 
-          { tag: 'meta', attrs: { name: 'theme-color', content: '#14532d' }, injectTo: 'head' },
+          { tag: 'meta', attrs: { name: 'theme-color', content: '#12160a' }, injectTo: 'head' },
           { tag: 'meta', attrs: { name: 'author', content: site.name }, injectTo: 'head' },
+          // iPhone saatleri telefon numarasi sanip baglantiya cevirir, React de sayfayi devralamaz.
+          { tag: 'meta', attrs: { name: 'format-detection', content: 'telephone=no' }, injectTo: 'head' },
           {
             tag: 'meta',
             attrs: {
@@ -259,8 +300,15 @@ const seo = (): Plugin => ({
 });
 
 export default defineConfig({
-  plugins: [react(), seo(), preloadHero('herosection', '100vw')],
+  // Alt bilgideki yil: sayfa onceden uretildigi icin tarayicinin yili degil, derlemenin yili.
+  define: { __YEAR__: new Date().getFullYear() },
+  plugins: [react(), seo(), preloadOpening([
+      { slug: 'acilis', media: `not all and ${PHONE_MEDIA}` },
+      { slug: 'acilis-telefon', media: PHONE_MEDIA },
+    ]), prerender()],
   build: {
+    // Kucuk fotograflar HTML ve JS'e gomulmesin: telefonda once yazi, sonra gorulen fotograf iner.
+    assetsInlineLimit: 0,
     rollupOptions: {
       // Her dil kendi HTML giris noktasi; JS ve CSS paketleri paylasilir.
       input: {

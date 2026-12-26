@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#12160a" />
+    <title>Sayfa bulunamadı | Yayla Yemek Evi</title>
+    <!-- Sunucu bunu bulunamayan her adreste gosterir (.htaccess), bu yuzden her sey bu dosyada.
+         Telefon src/config/site.ts ile ayni olmali. -->
+    <style>
+      body {
+        box-sizing: border-box;
+        display: grid;
+        align-content: center;
+        min-height: 100vh;
+        margin: 0;
+        padding: 2rem clamp(1rem, 4.6vw, 5.5rem);
+        background: #12160a;
+        color: #f7f3e6;
+        font: 1.125rem/1.5 system-ui, sans-serif;
+      }
+      h1 {
+        margin: 1.5rem 0 0;
+        font: 700 clamp(2.4rem, 11vw, 5rem)/1.05 Georgia, serif;
+        letter-spacing: -0.02em;
+      }
+      p {
+        margin: 1rem 0 0;
+      }
+      a {
+        display: inline-block;
+        padding: 0.5rem 0;
+        color: inherit;
+        text-underline-offset: 0.25em;
+      }
+      a:focus-visible {
+        outline: 3px solid;
+        outline-offset: 3px;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+      }
+      .actions a {
+        padding: 1rem 1.6rem;
+        border-radius: 12px;
+        box-shadow: inset 0 0 0 2px #f7f3e68c;
+        font-size: 1.2rem;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .actions .call {
+        background: #f7f3e6;
+        box-shadow: none;
+        color: #1f2a19;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="/favicon.svg" alt="" width="88" height="88" />
+      <h1>Sayfa bulunamadı</h1>
+      <p>Ana sayfaya dönebilir ya da bizi arayabilirsiniz.</p>
+      <p class="actions">
+        <a href="/">Ana sayfa</a>
+        <a class="call" href="tel:+905338471010">Bizi arayın 0533 847 10 10</a>
+      </p>
+      <p lang="en">Page not found. You can go back to the <a href="/en/">home page</a> or give us a call.</p>
+      <p lang="ru">Страница не найдена. Вернитесь на <a href="/ru/">главную страницу</a> или позвоните нам.</p>
+    </main>
+  </body>
+</html>

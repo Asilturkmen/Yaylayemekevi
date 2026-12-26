@@ -1,12 +1,11 @@
 /**
- * Tarayici tarafi i18n giris noktasi.
+ * Uygulama tarafi i18n giris noktasi.
  *
  * Dil URL'e bagli oldugu icin (/ , /en/ , /ru/) calisma aninda degismez;
  * bu yuzden React context'e gerek yok, modul yuklenirken bir kez belirlenir.
  */
 import {
   TRANSLATIONS,
-  DEFAULT_LANGUAGE,
   languageFromPath,
   type LanguageCode,
   type Translation,
@@ -17,15 +16,13 @@ export {
   LANGUAGES,
   DEFAULT_LANGUAGE,
   languageFromPath,
-  fill,
 } from './languages';
 export type { Translation, LanguageCode } from './languages';
 
-/** Bu sayfanin dili. */
-export const currentLanguage: LanguageCode =
-  typeof window === 'undefined'
-    ? DEFAULT_LANGUAGE
-    : languageFromPath(window.location.pathname);
+/** Bu sayfanin dili. Build sirasinda tarayici yoktur, yolu prerender() verir (vite.config.ts). */
+export const currentLanguage: LanguageCode = languageFromPath(
+  import.meta.env.VITE_PAGE_PATH ?? window.location.pathname
+);
 
 /** Bu sayfada kullanilacak sozluk. */
 export const t: Translation = TRANSLATIONS[currentLanguage];

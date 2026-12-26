@@ -31,8 +31,8 @@ export const site = {
   locale: 'tr_TR',
   foundingYear: 2018,
   phone: {
-    /** Ekranda gorunen bicim. */
-    display: '+90 533 847 1010',
+    /** Ekranda gorunen bicim: Kibrisli 0 ile arar, yurt disindan gelen ulke koduyla. */
+    display: { tr: '0533 847 10 10', en: '+90 533 847 10 10', ru: '+90 533 847 10 10' },
     /** tel: linki ve schema icin E.164. */
     e164: '+905338471010',
   },

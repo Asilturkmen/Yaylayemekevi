@@ -1,87 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img"
-     aria-label="Yayla Yemek Evi - tavşan kanı çay dolu ince belli bardak">
-  <!--
-    Favicon kaynagi: ince belli cay bardagi, icinde tavsan kani cay.
-
-    SILUET OLCULERI
-    Serbest cizim degil; Pasabahce Incebelli (42381 / 42401) teknik
-    verisinden ve duz karsidan cekilmis urun fotografindan olculerek
-    cikarildi. Fotograftan olculen taban/agiz orani (0.624) ureticinin
-    verdigi 37/60 = 0.617 ile ortustugu icin olcum dogrulanmis sayildi.
-
-      yukseklik        90 mm
-      agiz capi        60 mm   (ayni zamanda bardagin en genis yeri)
-      taban capi       37 mm
-      karin  (%18)     44.6 mm  <- govdenin en genis yeri, tabana yakin
-      bel    (%48)     38.5 mm  <- en dar yer; adini buradan alir
-      %70              43.4 mm
-      %84              51.7 mm
-
-    Yuzdeler tabandan olculen yukseklik oranidir. Yol 64x64 kutuda
-    yukseklik 48 birim olacak sekilde olceklendi (y: 8 -> 56).
-
-    ZEMIN NEDEN KREM
-    Zemin once marka yesiliydi (#15803d). Sorun sudur: cay kirmizisi ile
-    o yesil arasindaki kontrast orani yalnizca 2.3:1. Ikisi de doygun ve
-    parlaklik farklari dusuk oldugu icin kucuk boyutta birbirine karisip
-    titresiyor, goz once yesil kareyi seciyordu; bardak one cikmiyordu.
-    Krem zeminde ayni oran ~9:1. Artik ikonun konusu bardagin kendisi.
-
-    Yesil kayboldu sayilmaz: bardagin konturu green-900 (#14532d). Marka
-    rengi cizgide duruyor, kutleyi ele gecirmiyor.
-
-    #FAEFDA bilincli olarak tam beyaz degil: bembeyaz sekme seridinde
-    karo kenari tamamen kaybolurdu. Bu tonda acik zeminde hafif bir
-    kenar kaliyor, koyu zeminde ise sicak bir cip gibi okunuyor.
-
-    RENKLER
-    Cay rengi uc ayri referans fotografindan orneklendi; tavsan kani
-    isik aldiginda kirmizi-turuncu, derinlestikce koyu kizil goruldugu
-    icin duz renk yerine dikey gecis kullanildi.
-
-    KUCUK BOYUT
-    16px'te siluetin beli kaybolur; okunakligi ayakta tutan sey kirmizi
-    kutlenin buyuklugudur. Bu yuzden cay seviyesi %88'de: bardagin bos
-    ust kismi sadece camin cam oldugunu belli edecek kadar birakildi.
-  -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
-    <clipPath id="bardak">
-      <path d="M 41.867 56 C 42.613 54.32 43.893 51.2 43.893 47.36 C 43.893 42.56 42.267 37.28 42.267 32.96 C 42.267 28.16 42.88 25.04 43.573 22.4 C 44.587 18.56 46.56 12.8 48 8 L 16 8 C 17.44 12.8 19.413 18.56 20.427 22.4 C 21.12 25.04 21.733 28.16 21.733 32.96 C 21.733 37.28 20.107 42.56 20.107 47.36 C 20.107 51.2 21.387 54.32 22.133 56 Z" />
-    </clipPath>
-    <!-- Yuzeye yakin isik gorur, dibe dogru koyulasir. -->
-    <linearGradient id="cay" x1="0" y1="13.76" x2="0" y2="56" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#D2411E" />
-      <stop offset="0.55" stop-color="#A81A0E" />
-      <stop offset="1" stop-color="#7E0C06" />
-    </linearGradient>
+    <radialGradient id="zemin" cx=".5" cy=".3" r=".85">
+      <stop stop-color="#5f8a49" />
+      <stop offset="1" stop-color="#1f3519" />
+    </radialGradient>
   </defs>
-
-  <rect width="64" height="64" rx="14" fill="#FAEFDA" />
-
-  <g clip-path="url(#bardak)">
-    <!-- Bos cam govde: zeminden bir tik daha parlak, boylece cam okunur. -->
-    <rect width="64" height="64" fill="#FFFDF7" />
-    <!-- Cay: bardagin %88'ine kadar. -->
-    <rect x="0" y="13.76" width="64" height="42.24" fill="url(#cay)" />
-    <!--
-      Cam parlamasi. Yalnizca govdenin ust yarisinda duruyor: bardagin
-      duvari orada neredeyse duz, asagi uzatilinca bel kivriminin uzerinden
-      gecip pipete benziyordu. 32px altinda zaten kaybolur; buyuk boyutta
-      yuzeye derinlik verir.
-    -->
-    <rect x="25.4" y="16.4" width="3.1" height="15.5" rx="1.55" fill="#ffffff" opacity="0.16" />
+  <rect width="64" height="64" rx="14" fill="url(#zemin)" />
+  <ellipse cx="32" cy="52.4" rx="28.5" ry="8" fill="#c9c1aa" />
+  <ellipse cx="32" cy="50.4" rx="28.5" ry="8" fill="#fffdf6" />
+  <g fill="#d5321b">
+    <ellipse rx="5.4" ry="4.4" transform="matrix(1 0 0 .28 32 56.5)" />
+    <ellipse rx="5.4" ry="4.4" transform="matrix(.69 -.2 .72 .19 47.6 54.6)" />
+    <ellipse rx="5.4" ry="4.4" transform="matrix(.69 .2 -.72 .19 16.4 54.6)" />
+    <ellipse rx="5.4" ry="4.4" transform="matrix(-.03 -.28 1 -.01 53.7 50.2)" />
+    <ellipse rx="5.4" ry="4.4" transform="matrix(-.03 .28 -1 -.01 10.3 50.2)" />
   </g>
-
-  <!--
-    Kontur. Hem bardagin sinirini cizer hem de markanin yesilini tasir.
-    1.6: 1.3'te acik zeminde silik kaliyordu, 2.2'de 16px'te koyu cerceve
-    kirmiziyi yiyordu.
-  -->
-  <path
-    d="M 41.867 56 C 42.613 54.32 43.893 51.2 43.893 47.36 C 43.893 42.56 42.267 37.28 42.267 32.96 C 42.267 28.16 42.88 25.04 43.573 22.4 C 44.587 18.56 46.56 12.8 48 8 L 16 8 C 17.44 12.8 19.413 18.56 20.427 22.4 C 21.12 25.04 21.733 28.16 21.733 32.96 C 21.733 37.28 20.107 42.56 20.107 47.36 C 20.107 51.2 21.387 54.32 22.133 56 Z"
-    fill="none"
-    stroke="#14532d"
-    stroke-width="1.6"
-    stroke-linejoin="round"
-  />
+  <path fill="#cb3a1b" d="M18.4 14.5C19.8 17.7 21.4 21 21.4 25.2C21.4 31.1 18.3 32.7 18.3 39C18.3 44.2 21.4 47.9 32 47.9C42.6 47.9 45.7 44.2 45.7 39C45.7 32.7 42.6 31.1 42.6 25.2C42.6 21 44.2 17.7 45.6 14.5Z" />
+  <path fill="#a3240f" d="M45.6 14.5C44.2 17.7 42.6 21 42.6 25.2C42.6 31.1 45.7 32.7 45.7 39C45.7 44.2 42.6 47.9 32 47.9C36.4 47.9 37.8 44.2 37.8 39C37.8 32.7 36.4 31.1 36.4 25.2C36.4 21 37.1 17.7 37.7 14.5Z" />
+  <ellipse cx="32" cy="14.5" rx="13.6" ry="3.8" fill="#ef8a4b" />
+  <path fill="#fff" fill-opacity=".65" d="M21 14.5C22.4 17.7 24 21 24 25.2C24 31.1 20.9 32.7 20.9 39C22.6 32.7 25.7 31.1 25.7 25.2C25.7 21 23.8 17.7 21 14.5Z" />
+  <g fill="none" stroke="#fffdf6" stroke-width="2.4">
+    <path d="M15.6 9C16.4 14.1 20.5 18.5 20.5 25.2C20.5 31.1 17.4 32.7 17.4 39C17.4 45.3 19.9 50.5 32 50.5C44.1 50.5 46.6 45.3 46.6 39C46.6 32.7 43.5 31.1 43.5 25.2C43.5 18.5 47.6 14.1 48.4 9A16.4 4.6 0 0 0 15.6 9Z" />
+    <ellipse cx="32" cy="9" rx="16.4" ry="4.6" fill="#fff" fill-opacity=".14" />
+  </g>
 </svg>

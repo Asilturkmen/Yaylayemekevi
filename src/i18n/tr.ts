@@ -91,7 +91,6 @@ export const tr = {
     dishes: [
       {
         title: 'Ana yemekler',
-        note: 'Yanında salata ve patates kızartması',
         items: [
           ['kofte', 'Izgara köfte'],
           ['snitzel', 'Tavuk şnitzel'],
@@ -101,7 +100,6 @@ export const tr = {
       },
       {
         title: 'Çorbalar',
-        note: 'Yanında salata ve zeytin',
         items: [
           ['mercimek-corbasi', 'Mercimek çorbası'],
           ['yogurt-corbasi', 'Yoğurt çorbası'],
@@ -131,8 +129,15 @@ export const tr = {
   },
 
   about: {
+    /** Satirlari elle bolunur; son satir bakir renkte. */
+    promise: ['Kapımızdan giren', 'müşteri değil,', 'misafirdir.'],
+    host: 'Ev sahibiniz Cavit Bey, ikramını görmeden kalkmanıza izin vermez.',
+    food: 'Tariflerimiz Karadeniz’den, malzememiz Kıbrıs’tan. Bir kısmını da kendimiz yetiştiriyoruz.',
+    imageAlt: 'Taş duvara dayalı değirmen taşının arkasında kilim örtülü masalar ve Yayla Yemek Evi’nin tabelalı kapısı görünüyor.',
+  },
+
+  closing: {
     title: ['Hani biz', 'kalkıyorduk?'],
-    text: 'Tariflerimiz Karadeniz’den. Yemeklerimizi Kıbrıs’ın ürünleriyle yapıyoruz. Bir kısmını da kendimiz yetiştiriyoruz.',
     directions: 'Yol tarifi al',
     imageAlt: 'Aynı iki misafir masada gülüşürken araba anahtarı boş çay bardaklarının yanında duruyor.',
   },
@@ -143,8 +148,8 @@ export const tr = {
     follow: 'Bize ulaşın',
     language: 'Dil',
     email: 'E-posta',
-    /** Acilis ve "Hakkimizda" sahnesi ile menudeki masa uretilmistir (DESIGN.md, "Fotograflar"). */
-    note: 'İki çay sahnesi ve menüdeki masa yapay zekâyla üretildi. Yemek görselleri, kendi tabaklarımızın fotoğraflarından yapay zekâyla hazırlandı.',
+    /** Acilis ve kapanis sahnesi ile menudeki masa uretilmistir (DESIGN.md, "Fotograflar"). */
+    note: 'Çay sahneleri, menü masası, “Hakkımızda” avlusu ve kendi tabaklarımızın fotoğraflarından yemek görselleri yapay zekâyla hazırlandı.',
     /** {dev} yerine siteyi gelistirenin adi kalin yazilir. */
     credit: '{dev} tarafından geliştirilmiştir',
   },

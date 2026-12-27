@@ -15,6 +15,7 @@ export const TALL_SCENE_MEDIA = '(max-width: 56.24em)';
  * On yukleme de bunu kullanir, farkli olsa iki dosya inerdi (vite.config.ts).
  */
 export const HERO_SIZES = `${TALL_SCENE_MEDIA} 129vw, 100vw`;
+export const CLOSING_SIZES = '100vw';
 export const ABOUT_SIZES = '100vw';
 
 /** Dik telefon ve tablet: acilis tek parca, kendi uzun fotografiyla. style.css'teki "Telefon ve dik tablet" siniriyla ayni. */

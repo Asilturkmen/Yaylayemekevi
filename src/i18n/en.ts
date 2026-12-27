@@ -77,7 +77,6 @@ export const en: Translation = {
     dishes: [
       {
         title: 'Main dishes',
-        note: 'Served with salad and chips',
         items: [
           ['kofte', 'Grilled köfte'],
           ['snitzel', 'Chicken schnitzel'],
@@ -87,7 +86,6 @@ export const en: Translation = {
       },
       {
         title: 'Soups',
-        note: 'Served with salad and olives',
         items: [
           ['mercimek-corbasi', 'Lentil soup'],
           ['yogurt-corbasi', 'Yoghurt soup'],
@@ -115,8 +113,14 @@ export const en: Translation = {
   },
 
   about: {
+    promise: ['We don’t have', 'customers here,', 'only guests.'],
+    host: 'Cavit Bey, your host, won’t let you leave without something on the house.',
+    food: 'Our recipes come from Turkey’s Black Sea coast. The produce is Cypriot, some of it home-grown.',
+    imageAlt: 'A millstone leans against the stone wall; behind it are tables with kilim covers and the door of Yayla Yemek Evi under its sign.',
+  },
+
+  closing: {
     title: ['Weren’t we', 'just leaving?'],
-    text: 'Our recipes come from the Black Sea region. We cook with Cypriot ingredients and grow some of them ourselves.',
     directions: 'Get directions',
     imageAlt: 'The two guests are laughing at the same table, the car keys beside the empty tea glasses.',
   },
@@ -127,7 +131,7 @@ export const en: Translation = {
     follow: 'Get in touch',
     language: 'Language',
     email: 'Email',
-    note: 'AI created both tea scenes and the table on the menu. The food images were made by AI from photos of our own dishes.',
+    note: 'AI made the tea scenes, the menu table, the empty yard in “About us” and, from photos of our own dishes, the food images.',
     credit: 'Developed by {dev}',
   },
 };

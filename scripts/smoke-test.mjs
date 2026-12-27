@@ -113,7 +113,7 @@ const PHOTO = {
     busy: [[0, 0, 1, 0.552], [0.215, 0.552, 1, 0.585]],
     edge: [[0, 0.625], [0.103, 0.574], [0.231, 0.518]],
   },
-  about: { person: [[0.495, 0.43, 0.53], [0.515, 0.52, 1]], keep: [[0.113, 0.068, 0.89, 0.643], [0.4, 0.665, 0.705, 0.797]] },
+  closing: { person: [[0.495, 0.43, 0.53], [0.515, 0.52, 1]], keep: [[0.113, 0.068, 0.89, 0.643], [0.4, 0.665, 0.705, 0.797]] },
 };
 /**
  * Sayfanin saati. Her dilde en uzun durum yazisi gorunsun: Turkcede acik (cumartesi), oteki dillerde
@@ -124,7 +124,7 @@ const CLOCK = {
   '/en/': '2026-12-28T12:00:00+02:00',
   '/ru/': '2026-12-28T12:00:00+02:00',
 };
-const SECTIONS = ['menu', 'bahce', 'hakkimizda'];
+const SECTIONS = ['hakkimizda', 'menu', 'bahce'];
 /** 390 piksel genis telefonda sayfanin en cok uzunlugu: yedi bucuk ekran (DESIGN.md, "Uzunluk siniri"). */
 const MAX_PHONE_LENGTH = 7.5 * 664;
 
@@ -262,7 +262,7 @@ const inspect = (short, end, grows) => {
   for (const scene of document.querySelectorAll('.scene')) {
     const opening = scene.classList.contains('scene-hero');
     const single = opening && !beside && !sideways;
-    const limits = single ? PHOTO.tall : opening ? PHOTO.hero : PHOTO.about;
+    const limits = single ? PHOTO.tall : opening ? PHOTO.hero : PHOTO.closing;
     const image = scene.querySelector('.scene-photo');
     if (opening && !beside && !image.currentSrc.includes(single ? '/acilis-telefon-' : '/acilis-yan-')) problems.push('acilista yanlis fotograf: ' + image.currentSrc.split('/').pop());
     const [outer, photo, frame, sheet] = [scene, image, scene.querySelector('picture'), scene.querySelector('.scene-text')].map((part) => part.getBoundingClientRect());
@@ -292,7 +292,7 @@ const inspect = (short, end, grows) => {
         const beyond = top < from(y0 + ((a - x0) / (x1 - x0)) * (y1 - y0));
         if (beyond || limits.busy.some(([l, t, r, u]) => b > l && a < r && bottom > from(t) && top < from(u))) problems.push(`yazi ya da dugme kilime, sahneye ya da masanin kenarina biniyor: ${label(el)}`);
       }
-      if (scene.matches('.scene-about') && bottom > document.querySelector('.footer').getBoundingClientRect().top) problems.push(`yazi ya da dugme alt bilginin altinda: ${label(el)}`);
+      if (scene.matches('.scene-closing') && bottom > document.querySelector('.footer').getBoundingClientRect().top) problems.push(`yazi ya da dugme alt bilginin altinda: ${label(el)}`);
     }
     if (!beside) {
       // Acikta kalan yer: cerceve eksi yazinin sayfasi. Sayfa fotografin ustune gercekten oturur ve arkasini gostermez.
@@ -319,7 +319,7 @@ const inspect = (short, end, grows) => {
   // Alcak pencereden yuksek ve dar olanda sahne enine gore boylanir (51vw).
   if (matchMedia('(min-width: 80em)').matches && innerHeight >= end) {
     // Alt bilgi, yuvarlak ust koseleriyle fotografin ustune oturur: boy sahnenin basindan alt bilginin sonuna olculur.
-    const tall = bar + document.querySelector('.footer').getBoundingClientRect().bottom - document.querySelector('.scene-about').getBoundingClientRect().top;
+    const tall = bar + document.querySelector('.footer').getBoundingClientRect().bottom - document.querySelector('.scene-closing').getBoundingClientRect().top;
     if (tall > innerHeight + 1 || tall < Math.min(innerHeight, 0.51 * innerWidth) - 16)
       problems.push(`son sahne ve alt bilgi tek ekrani tutmuyor: ${Math.round(tall)} / ${innerHeight}`);
   }
@@ -421,26 +421,29 @@ const solidWhenScrolled = async (page) => {
  * Dik telefon ve tablette acilisin yazisi dogrudan fotografin ustunde: kontrast, yazi gizlenip arkasinda cizilen
  * piksellerden olculur (axe fotografi gormez). Her satirda en kotu piksel sayilir; baslik 3, digerleri 4,5.
  */
-const textOnPhoto = async (page) => {
-  const lines = await page.evaluate(() => {
-    if (matchMedia('(min-width: 56.25em), (min-width: 600px) and (max-height: 30em)').matches) return [];
-    const hero = document.querySelector('.scene-hero');
-    scrollTo(0, Math.max(0, hero.getBoundingClientRect().bottom + scrollY - innerHeight));
-    const found = [...hero.querySelectorAll('h1 span, .lead, .fact')].filter((el) => el.checkVisibility()).flatMap((el) => {
+const textOnPhoto = async (page, section) => {
+  const lines = await page.evaluate((section) => {
+    if (section === '.scene-hero' && matchMedia('(min-width: 56.25em), (min-width: 600px) and (max-height: 30em)').matches) return [];
+    const hero = document.querySelector(section);
+    // Yumusak kayma surerken olculurse yazi ile goruntu ayri yerde kalir.
+    scrollTo({ top: Math.max(0, hero.getBoundingClientRect().bottom + scrollY - innerHeight), behavior: 'instant' });
+    const found = [...hero.querySelectorAll('h1 span, h2, .promise > *, .lead, .fact')].filter((el) => el.checkVisibility()).flatMap((el) => {
       const range = document.createRange();
       range.selectNodeContents(el);
       const color = getComputedStyle(el).color.match(/\d+/g).slice(0, 3).map(Number);
-      return [...range.getClientRects()].filter(({ width }) => width > 4).map(({ x, y, width, height }) => ({ name: el.textContent.trim().slice(0, 30), least: el.closest('h1') ? 3 : 4.5, color, x, y, width, height }));
+      // Bolum ekrandan uzunsa ustu cubugun altinda kalir, orada fotograf gorunmez.
+      const under = document.querySelector('.header').getBoundingClientRect().bottom;
+      return [...range.getClientRects()].filter(({ width, y }) => width > 4 && (section === '.scene-hero' || y >= under)).map(({ x, y, width, height }) => ({ name: el.textContent.trim().slice(0, 30), least: el.closest('h1, h2, .promise') ? 3 : 4.5, color, x, y, width, height }));
     });
-    hero.querySelector('.scene-text').style.visibility = 'hidden';
+    hero.querySelector(':scope > div').style.visibility = 'hidden';
     return found;
-  });
+  }, section);
   if (!lines.length) return [];
   const { data, info } = await sharp(await page.screenshot({ captureBeyondViewport: false })).removeAlpha().raw().toBuffer({ resolveWithObject: true });
-  await page.evaluate(() => {
-    document.querySelector('.scene-hero .scene-text').style.visibility = '';
-    scrollTo(0, 0);
-  });
+  await page.evaluate((section) => {
+    document.querySelector(section).querySelector(':scope > div').style.visibility = '';
+    scrollTo({ top: 0, behavior: 'instant' });
+  }, section);
   const scale = info.width / page.viewport().width;
   const light = (rgb) => rgb.map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
   return lines.flatMap(({ name, least, color, x, y, width, height }) => {
@@ -602,7 +605,7 @@ const check = async (path, width, height, textSize) => {
   });
   problems.push(...(await page.evaluate(signBelowBar)));
   problems.push(...(await solidWhenScrolled(page)));
-  problems.push(...(await textOnPhoto(page)));
+  problems.push(...(await textOnPhoto(page, '.scene-hero')), ...(await textOnPhoto(page, '.about')));
   const length = await page.evaluate(() => document.documentElement.scrollHeight);
   if (width === 390 && !textSize && length > MAX_PHONE_LENGTH) problems.push(`sayfa fazla uzun: ${length} > ${MAX_PHONE_LENGTH}`);
 

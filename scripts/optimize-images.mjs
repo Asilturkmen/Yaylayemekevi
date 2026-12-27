@@ -74,7 +74,7 @@ const TABLE_WIDTHS = {
 };
 
 /** Sahnelerin yakın kadrajı (yan tutulan telefonda açılış, 900 pikselin altında kapanış): üç kat yoğun ekrana kadar. */
-const SCENE_PHONE = ['acilis-yan', 'kapanis-telefon'];
+const SCENE_PHONE = ['acilis-yan', 'kapanis-telefon', 'hakkimizda-dik'];
 const SCENE_PHONE_WIDTHS = { avif: [480, 640, 800, 960, 1280, 1600], webp: [640, 1280] };
 
 /**
@@ -90,8 +90,8 @@ const withRoof = async (data) => {
   return { width: 1600, height: 3290, data: image };
 };
 
-/** Geniş ekranda büyük görünen fotoğraflar: iki sahne. */
-const FULL_WIDTH = ['acilis-genis', 'kapanis'];
+/** Geniş ekranda büyük görünen fotoğraflar: iki sahne ve "Hakkımızda". */
+const FULL_WIDTH = ['acilis-genis', 'kapanis', 'hakkimizda-genis'];
 /**
  * AVIF kalitesi. Düz ekranın aldığı boylarda yüksek: saç, kumaş, tahta net dursun.
  * Daha büyük boyları yalnız yoğun ekranlar alır; orada fark görünmez, telefon ise yarı yükle açılır.

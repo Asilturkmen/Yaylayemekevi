@@ -77,20 +77,17 @@ const Breakfast = () => (
   </div>
 );
 
-type CategoryProps = { id: string; title: string; note?: string; open?: boolean; children: ReactNode };
+type CategoryProps = { id: string; title: string; open?: boolean; children: ReactNode };
 
 /**
  * Kategori: dugmesi ve acilan sofrasi, ayni anda biri acik. Secim tarayicinin
  * kendi radyo dugmesi oldugu icin JavaScript inmeden de calisir, klavyede oklarla gezilir.
  */
-const Category = ({ id, title, note, open, children }: CategoryProps) => (
+const Category = ({ id, title, open, children }: CategoryProps) => (
   <>
     <input type="radio" name="menu" id={id} defaultChecked={open} />
     <label htmlFor={id}>{title}</label>
-    <div className="category">
-      {children}
-      {note && <p>{note}</p>}
-    </div>
+    <div className="category">{children}</div>
   </>
 );
 
@@ -107,8 +104,8 @@ const Menu = () => (
       <Category id="yumurta" title={t.menu.breakfast.title} open>
         <Breakfast />
       </Category>
-      {t.menu.dishes.map(({ title, note, items }) => (
-        <Category key={title} id={items[0][0]} title={title} note={note}>
+      {t.menu.dishes.map(({ title, items }) => (
+        <Category key={title} id={items[0][0]} title={title}>
           <Table items={items} />
         </Category>
       ))}

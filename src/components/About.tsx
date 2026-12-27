@@ -1,39 +1,18 @@
 import { ABOUT_SIZES, TALL_SCENE_MEDIA } from '../config/media';
-import { site } from '../config/site';
 import { t } from '../i18n';
-import { DirectionsIcon, StarIcon } from './icons';
 import Photo from './Photo';
 
-/** Acilistaki masanin sonu: kalkmak isteyen misafir hala oturuyor. Yaninda bunun sebebi, yol tarifi ve Google puani. */
+/** Ev sahibinin sozu, evin onunun tek parca fotografinda. Duzen style.css icindeki .about. */
 const About = () => (
-  <section id="hakkimizda" className="scene scene-about" aria-labelledby="hakkimizda-baslik">
-    <Photo name="kapanis" phone="kapanis-telefon" phoneMedia={TALL_SCENE_MEDIA} alt={t.about.imageAlt} sizes={ABOUT_SIZES} className="scene-photo" />
-    <div className="scene-text">
-      <div className="scene-words">
-        <h2 id="hakkimizda-baslik">
-          <span>{t.about.title[0]}</span> <span>{t.about.title[1]}</span>
-        </h2>
-        <p className="lead">{t.about.text}</p>
-      </div>
-      <div className="actions">
-        <a className="button button-solid" href={site.maps.directions} target="_blank" rel="noopener noreferrer">
-          <DirectionsIcon />
-          {t.about.directions}
-        </a>
-        <a className="rating" href={site.maps.place} target="_blank" rel="noopener noreferrer">
-          <strong>{t.review.score}</strong>
-          <span>
-            <span className="stars">
-              <StarIcon />
-              <StarIcon />
-              <StarIcon />
-              <StarIcon />
-              <StarIcon />
-            </span>
-            {t.review.count}
-          </span>
-        </a>
-      </div>
+  <section id="hakkimizda" className="about" aria-labelledby="hakkimizda-baslik">
+    <Photo name="hakkimizda-genis" phone="hakkimizda-dik" phoneMedia={TALL_SCENE_MEDIA} alt={t.about.imageAlt} sizes={ABOUT_SIZES} />
+    <div>
+      <h2 id="hakkimizda-baslik">{t.nav.about}</h2>
+      <p className="promise">
+        <span>{t.about.promise[0]}</span> <span>{t.about.promise[1]}</span> <em>{t.about.promise[2]}</em>
+      </p>
+      <p className="lead">{t.about.host}</p>
+      <p className="lead about-food">{t.about.food}</p>
     </div>
   </section>
 );

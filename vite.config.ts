@@ -6,7 +6,7 @@ import { renderToString } from 'react-dom/server';
 import { build, defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { site, SCHEMA_WEEKDAYS, formattedAddress } from './src/config/site';
-import { SCENE_SIZES, TALL_SCENE_MEDIA } from './src/config/media';
+import { HERO_SIZES, SIDE_HERO_MEDIA, TALL_HERO_MEDIA, TALL_HERO_SIZES, TALL_SCENE_MEDIA } from './src/config/media';
 import { LANGUAGES, DEFAULT_LANGUAGE, type Translation } from './src/i18n/languages';
 
 const OG_IMAGE = `${site.url}/og-image.jpg`;
@@ -29,14 +29,14 @@ const languageForHtml = (htmlPath: string): Translation => {
  *
  * order: 'post' sart -- ctx.bundle yalnizca generateBundle asamasinda dolu olur.
  */
-const preloadOpening = (photos: { slug: string; media: string }[]): Plugin => ({
+const preloadOpening = (photos: { slug: string; media: string; sizes: string }[]): Plugin => ({
   name: 'preload-opening-photo',
   apply: 'build',
   transformIndexHtml: {
     order: 'post',
     handler(html, ctx) {
       const files = Object.keys(ctx.bundle ?? {});
-      const tags = photos.flatMap(({ slug, media }) => {
+      const tags = photos.flatMap(({ slug, media, sizes }) => {
         const srcSet = files
           .flatMap((fileName) => {
             // ornek: assets/acilis-960-C1Q1RNS6.avif
@@ -57,7 +57,7 @@ const preloadOpening = (photos: { slug: string; media: string }[]): Plugin => ({
               type: 'image/avif',
               media,
               imagesrcset: srcSet,
-              imagesizes: SCENE_SIZES,
+              imagesizes: sizes,
               fetchpriority: 'high',
             },
             injectTo: 'head' as const,
@@ -207,7 +207,7 @@ const seo = (): Plugin => ({
             injectTo: 'head',
           },
 
-          { tag: 'meta', attrs: { name: 'theme-color', content: '#fcf2e4' }, injectTo: 'head' },
+          { tag: 'meta', attrs: { name: 'theme-color', content: '#35221a' }, injectTo: 'head' },
           { tag: 'meta', attrs: { name: 'author', content: site.name }, injectTo: 'head' },
           // iPhone saatleri telefon numarasi sanip baglantiya cevirir, React de sayfayi devralamaz.
           { tag: 'meta', attrs: { name: 'format-detection', content: 'telephone=no' }, injectTo: 'head' },
@@ -302,8 +302,9 @@ export default defineConfig({
   // Alt bilgideki yil: sayfa onceden uretildigi icin tarayicinin yili degil, derlemenin yili.
   define: { __YEAR__: new Date().getFullYear() },
   plugins: [react(), seo(), preloadOpening([
-      { slug: 'acilis', media: `not all and ${TALL_SCENE_MEDIA}` },
-      { slug: 'acilis-telefon', media: TALL_SCENE_MEDIA },
+      { slug: 'acilis-genis', media: `not all and ${TALL_SCENE_MEDIA}`, sizes: HERO_SIZES },
+      { slug: 'acilis-yan', media: SIDE_HERO_MEDIA, sizes: HERO_SIZES },
+      { slug: 'acilis-telefon', media: TALL_HERO_MEDIA, sizes: TALL_HERO_SIZES },
     ]), prerender()],
   build: {
     // Kucuk fotograflar HTML ve JS'e gomulmesin: telefonda once yazi, sonra gorulen fotograf iner.

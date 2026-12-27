@@ -38,7 +38,7 @@ const Header = () => {
   const atTop = useAtTop();
 
   return (
-    <header className={atTop ? 'header header-top' : 'header'}>
+    <header className={`header${atTop === false ? '' : ' header-top'}${atTop === undefined ? ' header-still' : ''}`}>
       <Brand />
       <SectionLinks label={t.nav.main} active={active} />
 

@@ -115,13 +115,12 @@ export const en: Translation = {
   garden: {
     title: 'Our garden',
     intro: 'If there’s a group of you, try one of the long tables.',
-    next: 'Next photo',
     photos: [
       ['avlu', 'Purple flowers grow beside the wooden pergola in the stone-paved courtyard.'],
-      ['masalar', 'Long wooden tables sit in the shade of the trees.'],
+      ['yol', 'A stone path leads under hanging green branches to tables in the shade.'],
+      ['kahvalti', 'Cheese, jam, fried potatoes and tea sit on a wooden table in front of the trees.'],
+      ['findik', 'Tea, a bowl of hazelnuts and a pink rabbit-shaped nutcracker sit on a kilim-patterned tablecloth.'],
       ['ev', 'A wooden Yayla Yemek Evi sign hangs over the door of the stone house.'],
-      ['findik', 'A bowl of hazelnuts and a pink rabbit-shaped nutcracker sit between two glasses of tea.'],
-      ['tabela', 'A wooden sign by the road reads Yayla Yemek Evi.'],
     ],
   },
 
@@ -138,7 +137,7 @@ export const en: Translation = {
     follow: 'Get in touch',
     language: 'Language',
     email: 'Email',
-    note: 'AI created both tea scenes and the bare table on the menu. The food photos are real.',
+    note: 'AI created both tea scenes and the table on the menu. The food images were made by AI from photos of our own dishes.',
     credit: 'Developed by {dev}',
   },
 };

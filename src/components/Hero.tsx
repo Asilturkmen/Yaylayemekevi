@@ -1,4 +1,4 @@
-import { SCENE_SIZES, TALL_SCENE_MEDIA } from '../config/media';
+import { HERO_SIZES, TALL_SCENE_MEDIA } from '../config/media';
 import { site, telHref } from '../config/site';
 import { currentLanguage, t } from '../i18n';
 import { PhoneIcon, PinIcon } from './icons';
@@ -6,7 +6,7 @@ import Photo from './Photo';
 
 const Hero = () => (
   <div id="top" className="scene scene-hero">
-    <Photo name="acilis" phone="acilis-telefon" phoneMedia={TALL_SCENE_MEDIA} alt={t.hero.imageAlt} sizes={SCENE_SIZES} className="scene-photo" priority />
+    <Photo name="acilis-genis" tall="acilis-telefon" phone="acilis-yan" phoneMedia={TALL_SCENE_MEDIA} alt={t.hero.imageAlt} sizes={HERO_SIZES} className="scene-photo" priority />
     <div className="scene-text">
       <div className="scene-words">
         <h1>

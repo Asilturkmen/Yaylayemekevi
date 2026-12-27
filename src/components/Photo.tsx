@@ -5,7 +5,7 @@
  * phone verilirse telefonda (PHONE_MEDIA) o fotograf gosterilir: dikey cekim ya da telefon kirpimi.
  */
 import placeholders from '../assets/optimized/placeholders.json';
-import { PHONE_MEDIA } from '../config/media';
+import { PHONE_MEDIA, TALL_HERO_MEDIA, TALL_HERO_SIZES } from '../config/media';
 
 export type PhotoName = keyof typeof placeholders;
 
@@ -29,6 +29,8 @@ const srcSet = (name: PhotoName, ext: 'avif' | 'webp') =>
 type Props = {
   name: PhotoName;
   phone?: PhotoName;
+  /** Acilisin dik ekrandaki tek parca fotografi: phone'dan once denenir (TALL_HERO_MEDIA). */
+  tall?: PhotoName;
   /** phone fotografinin kullanildigi genislik. */
   phoneMedia?: string;
   alt: string;
@@ -41,16 +43,23 @@ type Props = {
   priority?: boolean;
 };
 
-const Photo = ({ name, phone, phoneMedia = PHONE_MEDIA, alt, sizes, className, position, priority = false }: Props) => {
+const Photo = ({ name, tall, phone, phoneMedia = PHONE_MEDIA, alt, sizes, className, position, priority = false }: Props) => {
   const { width, height } = placeholders[name];
   // <source> kendi olcusunu tasir, yoksa gec yuklenen telefon fotografi sayfayi iter.
-  const tall = phone && { media: phoneMedia, sizes, ...placeholders[phone] };
+  const near = phone && { media: phoneMedia, sizes, ...placeholders[phone] };
+  const upright = tall && { media: TALL_HERO_MEDIA, sizes: TALL_HERO_SIZES, ...placeholders[tall] };
   return (
     <picture>
+      {tall && (
+        <>
+          <source {...upright} type="image/avif" srcSet={srcSet(tall, 'avif')} />
+          <source {...upright} type="image/webp" srcSet={srcSet(tall, 'webp')} />
+        </>
+      )}
       {phone && (
         <>
-          <source {...tall} type="image/avif" srcSet={srcSet(phone, 'avif')} />
-          <source {...tall} type="image/webp" srcSet={srcSet(phone, 'webp')} />
+          <source {...near} type="image/avif" srcSet={srcSet(phone, 'avif')} />
+          <source {...near} type="image/webp" srcSet={srcSet(phone, 'webp')} />
         </>
       )}
       <source type="image/avif" srcSet={srcSet(name, 'avif')} sizes={sizes} />

@@ -1,24 +1,31 @@
 /**
- * Yayinlanacak build'i gercek bir tarayicida acip dogrular. Uc dil, on yedi ekran
+ * Yayinlanacak build'i gercek bir tarayicida acip dogrular. Uc dil, yirmi bir ekran
  * boyutu ve buyutulmus yazi ayni anda, birkac sekmede calisir. Her sayfada:
  *   - konsol hatasi, JS hatasi ve 404 var mi
  *   - butun gorseller yukleniyor mu, buyutulup bulanan var mi
  *   - genis ekranda her bolum ust cubugun altindaki tek ekrana sigiyor mu
  *   - yatay tasma var mi, ekran disinda kalan baglanti ya da dugme var mi, yazi kutusunda kesiliyor mu
  *   - masadaki adlar masaya sigiyor mu, birbirine degiyor mu, tabaklar secilecek kadar buyuk ve adlarinin tam ustunde mi
- *   - telefonda ve tablette acilis ilk ekrani dolduruyor mu (menu gorunmez), dugmeleri o ekranda, cay kadrajda mi;
- *     telefonda acilis tam bir ekran mi, numara acilista gorunmuyor mu
+ *   - kahvaltida adi yazan yemeklerin hepsi butunuyle masanin icinde mi
+ *   - sayfanin basinda ust cubugun zemini yok mu, yazisi kapidaki tabelaya degiyor mu; kaydirinca zemini doluyor mu
+ *   - dik telefonda ve tablette acilis ilk ekrani dolduruyor mu (menunun kategori dugmeleri gorunmez), iki dugmesi o
+ *     ekranda mi, fotograf acilisin tamamini kapliyor mu, yazinin arkasi bos mu (sayfa yok), yazi zeminde ortali mi,
+ *     masaya, ayagina, sandalyeye ya da anahtara biniyor mu, arkasindaki gercek piksellerle kontrasti yetiyor mu;
+ *     telefonda acilis bir ekrandan uzun mu (iki en kisa telefon disinda, GROWS), numara acilista gorunmuyor mu
  *   - sahnelerde: 900px ve ustunde yazi, dugme ve puan fotografin uzerinde ama adamin sandalyesine ve koluna varmiyor mu;
- *     daha darda yazi kisilerin ustunde, dugmeler fotografin altinda mi; her boyda sahnesine sigiyor, birbirine degmiyor mu
+ *     son sahnede ve yan tutulan telefonda (sayfa solda) yazi, fotografin ustune oturan dolu sayfanin icinde mi,
+ *     tabela, iki yuz, cay, anahtar ve kiracak ne kadrajin disinda ne sayfanin altinda mi; her boyda sahnesine sigiyor,
+ *     birbirine degmiyor, son sahnenin dugmeleri alt bilginin altinda kalmiyor mu
  *   - genis ekranda (1280px ustu) son sahne ile alt bilgi tek ekrani dolduruyor mu
  *   - ust cubugun parcalari birbirine biniyor mu, marka cizimi ekran okuyucuya adini soyluyor mu
- *   - menunun dort kategorisi yerinde aciliyor mu, dugmesinin her noktasi kendi bolumunu mu aciyor
+ *   - menunun dort kategorisi yerinde aciliyor mu, dugmesinin her noktasi kendi bolumunu mu aciyor, secicinin koyu
+ *     parcasi secilenin altinda mi
  *   - alt bilgi ust cubukla ayni sol kenardan basliyor mu, genis ekranda son sutun sag kenara yaslaniyor mu,
  *     parcalari ust uste biniyor ya da kenardan tasiyor mu, numara her boyda yaziyor mu
  *   - sayfa ici baglantilarin hedefi var mi, butun arama baglantilari ayni numara mi
  *   - erisilebilirlik (axe-core)
  *   - sayfa acilirken icerik kayiyor mu, telefonda sayfa fazla uzun mu
- *   - dar ekranda menu ve bahcedeki ok, genis ekranda ust cubuk baglantilari ve dil kutusu calisiyor mu
+ *   - dar ekranda menu ve bahcedeki kucuk resimler, genis ekranda ust cubuk baglantilari ve dil kutusu calisiyor mu
  * Ayrica telefonda, fotograflar gec gelirken menudeki baglantilar dogru yere iniyor mu,
  * eski telefonda sayfa ve menu dugmesi ise yariyor mu, tablet yan cevrilince menu kapaniyor mu, 404 sayfasindaki numara
  * sitedekiyle ayni mi.
@@ -34,22 +41,28 @@
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import puppeteer from 'puppeteer-core';
+import sharp from 'sharp';
 
 const BROWSER =
   process.env.CHROME_PATH ||
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const BASE = process.env.SMOKE_URL || 'http://localhost:4173';
 const AXE = await readFile(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
-const TABS = 8;
+/** Ayni anda acik sekme. Bilgisayar kullanilirken SMOKE_TABS=2 ile yavas ama hafif calisir. */
+const TABS = Number(process.env.SMOKE_TABS) || 8;
 
 /** Her dil kendi URL'inde yayinlanir. */
 const PAGES = ['/', '/en/', '/ru/'];
 const VIEWPORTS = [
+  [320, 568],
   [320, 640],
   [360, 640],
   [375, 553],
   [390, 844],
+  [395, 830],
+  [430, 932],
   [768, 1024],
+  [844, 390],
   [900, 700],
   [1024, 768],
   [1100, 700],
@@ -71,6 +84,11 @@ const LARGE_TEXT = [
   [1100, 700, 20],
   [1440, 900, 20],
 ];
+/**
+ * Bu iki telefonda sahne yaziyla birlikte ekrana sigmaz (eni ekranin eninden kucuk cizilemez): acilis en cok bu kadar
+ * piksel uzar, dugmeler ilk ekranin altina inebilir. Baska hicbir boyda olmaz.
+ */
+const GROWS = { '375x553': 80, '320x568': 40 };
 /** Bundan basik pencerede menu ve bahce tek ekrana sigmak zorunda degil: tabaklar secilmez olurdu. */
 const SHORT = 600;
 /** Bundan basik pencerede son sahne en az boyunda (24rem) kalir, alt bilgiyle birlikte ekrani asabilir. */
@@ -79,12 +97,20 @@ const SHORT_END = 650;
  * Sahne fotograflarinda olculen yerler, fotografin eninin ya da boyunun orani.
  * person: genis fotografta adamin dirsegi ve sandalyesi, [soldan en cok, yukaridan, asagiya kadar], kucuk bir payla.
  *         Acilista dirsek 0,403, sandalye 0,386; sonda dirsek 0,503, sandalye 0,521.
- * head:   dikey fotografta adamin saci (acilista 0,458, sonda 0,466), payla.
- * tea:    dikey acilis fotografinda cay tabaginin alti.
+ * sign:   genis acilis fotografinda tabela, [sol, ust, sag].
+ * keep:   telefon ve tablet fotografinda hep acikta duran yerler, [sol, ust, sag, alt]. Ilki tabelanin sol ustunden
+ *         kadinin sacina ve dolu cay tabaginin altina kadar; acilista cayi koyan el de bunun icinde. Ikincisi acilista
+ *         adamin elindeki anahtar, sonda masadaki anahtar ile pembe kiracak.
+ * tall:   dik telefon ve tabletin tek parca acilisi (acilis-telefon, sahnenin ustunde 450 piksel sacak ile 1600x3290).
+ *         busy: yazinin giremeyecegi yerler: sahne, masanin on kenari, ayagi, sandalyenin ayagi.
  */
 const PHOTO = {
-  hero: { person: [[0.395, 0.33, 1], [0.378, 0.53, 1]], head: 0.45, tea: 0.8 },
-  about: { person: [[0.495, 0.43, 0.53], [0.515, 0.52, 1]], head: 0.455 },
+  hero: { sign: [0.492, 0.0935, 0.612], person: [[0.395, 0.33, 1], [0.378, 0.53, 1]], keep: [[0.215, 0.078, 0.89, 0.667], [0.17, 0.62, 0.22, 0.752]] },
+  tall: {
+    keep: [[0.215, 0.17, 0.89, 0.4206], [0.17, 0.4006, 0.22, 0.4568]],
+    busy: [[0, 0, 1, 0.552], [0.21, 0.552, 1, 0.578], [0.243, 0.552, 0.31, 0.625], [0.092, 0.552, 0.134, 0.593]],
+  },
+  about: { person: [[0.495, 0.43, 0.53], [0.515, 0.52, 1]], keep: [[0.113, 0.068, 0.89, 0.643], [0.4, 0.665, 0.705, 0.797]] },
 };
 /**
  * Sayfanin saati. Her dilde en uzun durum yazisi gorunsun: Turkcede acik (cumartesi), oteki dillerde
@@ -117,7 +143,7 @@ const setClock = (page, time) =>
     };
   }, Date.parse(time) - Date.now());
 
-const inspect = (short, end) => {
+const inspect = (short, end, grows) => {
   const width = document.documentElement.clientWidth;
   const problems = [];
   const label = (el) => `<${el.tagName.toLowerCase()}> ${(el.ariaLabel || el.textContent).trim().slice(0, 40)}`;
@@ -157,29 +183,63 @@ const inspect = (short, end) => {
     if (Math.abs(aside) > 3) problems.push(`tabak adinin ustunde ortali degil: ${label(el)} (${Math.round(aside)}px)`);
   }
 
+  // Sofrada adi yazan yemek butundur: fotografin dolu pikselleri, donmus haliyle, masanin icinde kalir.
+  for (const image of document.querySelectorAll('.spread li img')) {
+    if (!image.checkVisibility() || !image.naturalWidth) continue;
+    const canvas = document.createElement('canvas');
+    canvas.width = 200;
+    canvas.height = Math.round((200 * image.naturalHeight) / image.naturalWidth);
+    const context = canvas.getContext('2d', { willReadFrequently: true });
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+    const table = image.closest('.table').getBoundingClientRect();
+    const box = image.getBoundingClientRect();
+    const turn = (parseFloat(getComputedStyle(image).rotate) * Math.PI) / 180 || 0;
+    let inside = Infinity;
+    for (let y = 0; y < canvas.height; y += 1)
+      for (let x = 0; x < canvas.width; x += 1)
+        if (pixels[(y * canvas.width + x) * 4 + 3] > 128) {
+          const dx = ((x + 0.5) / canvas.width - 0.5) * image.offsetWidth;
+          const dy = ((y + 0.5) / canvas.height - 0.5) * image.offsetHeight;
+          const px = (box.left + box.right) / 2 + dx * Math.cos(turn) - dy * Math.sin(turn);
+          const py = (box.top + box.bottom) / 2 + dx * Math.sin(turn) + dy * Math.cos(turn);
+          inside = Math.min(inside, px - table.left, table.right - px, py - table.top, table.bottom - py);
+        }
+    if (inside < 0.5) problems.push(`yemek masanin kenarinda kesiliyor: ${image.closest('li').textContent} (${Math.round(inside)}px)`);
+  }
+
   const { bottom: bar } = document.querySelector('.header').getBoundingClientRect();
   const heading = document.querySelector('h1').getBoundingClientRect().top + scrollY;
   if (heading < bar) problems.push(`baslik ust cubuga biniyor: ${Math.round(heading)} < ${Math.round(bar)}`);
 
-  // Telefonda ve tablette acilis tek ekran (style.css, .scene-hero). Buyutulmus yazida dugmeler asagi inebilir.
+  // Telefonda ve tablette acilisin dugmeleri ilk ekranda (style.css, .scene-hero). Buyutulmus yazida asagi inebilir.
   const phone = innerWidth < 600;
   const normalText = getComputedStyle(document.documentElement).fontSize === (matchMedia('(min-width: 100em)').matches ? '18px' : '16px');
   // Fotografin yazi ustunde durdugu duzen (style.css, 56.25em).
   const beside = matchMedia('(min-width: 56.25em)').matches;
+  // Yan tutulan telefon: yazi ve dugmeler solda, fotograf saginda (style.css, 30em).
+  const sideways = !beside && matchMedia('(min-width: 600px) and (max-height: 30em)').matches;
   if (!beside) {
     const hero = document.querySelector('.scene-hero');
     const bottom = (el) => Math.round(el.getBoundingClientRect().bottom + scrollY);
-    if (bottom(hero) < innerHeight) problems.push(`acilis ekrani doldurmuyor, altindan menu gorunuyor: ${bottom(hero)} < ${innerHeight}`);
+    const text = hero.querySelector('.scene-text').getBoundingClientRect();
+    const buttons = Math.max(...[...hero.querySelectorAll('.button')].map(bottom));
+    if (!sideways) {
+      // Menunun kategori dugmeleri ilk ekranda gorunmez: ziyaretci hala acilistadir.
+      const menu = Math.round(document.querySelector('.categories').getBoundingClientRect().top + scrollY);
+      if (bottom(hero) < innerHeight || menu < innerHeight) problems.push(`acilis ekrani doldurmuyor, altindan menu gorunuyor: ${bottom(hero)} / ${menu} < ${innerHeight}`);
+      // Yazi, masanin ayagi ile ekranin alti arasindaki zeminde ortalanir; alttaki pay biraz fazladir.
+      const above = Math.round(hero.querySelector('h1').getBoundingClientRect().top - text.top);
+      const below = bottom(hero) - buttons;
+      if (Math.max(above, below) > 75 || Math.abs(above - below) > 0.65 * parseFloat(getComputedStyle(document.documentElement).fontSize)) problems.push(`acilista yazinin ustu ya da alti bos: ${above}px / ${below}px`);
+    }
     if (normalText) {
-      if (phone && bottom(hero) > innerHeight + 1) problems.push(`acilis telefonda bir ekrandan uzun: ${bottom(hero)} > ${innerHeight}`);
-      const buttons = bottom(hero.querySelector('.actions'));
-      if (buttons > innerHeight) problems.push(`acilistaki dugmeler ilk ekranda degil: ${buttons} > ${innerHeight}`);
-      const photo = hero.querySelector('.scene-photo').getBoundingClientRect();
-      const cut = Math.round(photo.top + PHOTO.hero.tea * photo.height - hero.querySelector('picture').getBoundingClientRect().bottom);
-      if (phone && cut > 1) problems.push(`acilista cay dugmelerin altinda kesiliyor: ${cut}px`);
+      const extra = grows[`${innerWidth}x${innerHeight}`] ?? 0;
+      if (phone && bottom(hero) > innerHeight + extra + 1) problems.push(`acilis telefonda bir ekrandan uzun: ${bottom(hero)} > ${innerHeight}`);
+      if (buttons > innerHeight + extra) problems.push(`acilistaki dugmeler ilk ekranda degil: ${buttons} > ${innerHeight}`);
     }
   }
-  if (phone && document.querySelector('.scene-hero .fact').checkVisibility()) problems.push('numara telefonda acilista da gorunuyor');
+  if ((phone || sideways) && document.querySelector('.scene-hero .fact').checkVisibility()) problems.push('numara telefonda acilista da gorunuyor');
   if (!document.querySelector('.footer .fact').checkVisibility()) problems.push('numara alt bilgide yazmiyor');
 
   // Ust cubuk hep duruyor: marka, baglantilar ve dugmeler birbirine binmez, ekrana sigar.
@@ -194,11 +254,15 @@ const inspect = (short, end) => {
     if (sign.getAttribute('aria-label') !== 'Yayla Yemek Evi') problems.push('marka ciziminin adi yanlis: ' + sign.getAttribute('aria-label'));
 
   // Sahnenin yazisi kendi sahnesine sigar. Genis duzende fotografin uzerindedir ama adama varmaz;
-  // dar duzende kisilerin ustunde kalir, dugmeler fotografin altindadir.
+  // son sahnede ve yan tutulan telefonda fotografin ustune oturan dolu sayfanin icindedir; dik telefonun ve tabletin
+  // acilisinda fotografin kendi zeminindedir, masaya ve sandalyeye degmez.
   for (const scene of document.querySelectorAll('.scene')) {
-    const limits = scene.classList.contains('scene-hero') ? PHOTO.hero : PHOTO.about;
+    const opening = scene.classList.contains('scene-hero');
+    const single = opening && !beside && !sideways;
+    const limits = single ? PHOTO.tall : opening ? PHOTO.hero : PHOTO.about;
     const image = scene.querySelector('.scene-photo');
-    const [outer, photo, frame] = [scene, image, scene.querySelector('picture')].map((part) => part.getBoundingClientRect());
+    if (opening && !beside && !image.currentSrc.includes(single ? '/acilis-telefon-' : '/acilis-yan-')) problems.push('acilista yanlis fotograf: ' + image.currentSrc.split('/').pop());
+    const [outer, photo, frame, sheet] = [scene, image, scene.querySelector('picture'), scene.querySelector('.scene-text')].map((part) => part.getBoundingClientRect());
     // object-fit: cover ile fotograf kutusundan genis cizilebilir, soldan kesilir (object-position).
     const drawn = Math.max(photo.width, (photo.height * image.naturalWidth) / image.naturalHeight);
     const tall = Math.max(photo.height, (photo.width * image.naturalHeight) / image.naturalWidth);
@@ -214,8 +278,32 @@ const inspect = (short, end) => {
       const reach = (right - start) / drawn;
       const hit = beside && limits.person.find(([most, above, below]) => reach > most && bottom > from(above) && top < from(below));
       if (hit) problems.push(`yazi fotograftaki adama variyor: ${label(el)} (${reach.toFixed(3)} > ${hit[0]})`);
-      if (!beside && el.closest('.scene-words') && bottom > photo.top + limits.head * photo.height) problems.push(`yazi fotograftaki kisilere biniyor: ${label(el)}`);
-      if (!beside && el.closest('.actions') && top < frame.bottom - 1) problems.push(`dugme fotografin ustune biniyor: ${label(el)}`);
+      const over = top < sheet.top - 0.5 || bottom > sheet.bottom + 0.5 || right > sheet.right + 0.5;
+      if (!beside && over) problems.push(`yazi ya da dugme fotografin ustune biniyor: ${label(el)}`);
+      if (single) {
+        const { left } = (el.matches('a') ? el : range).getBoundingClientRect();
+        const [a, b] = [(left - start) / drawn, (right - start) / drawn];
+        if (limits.busy.some(([l, t, r, u]) => b > l && a < r && bottom > from(t) && top < from(u))) problems.push(`yazi ya da dugme masaya, ayagina ya da sandalyeye biniyor: ${label(el)}`);
+      }
+      if (scene.matches('.scene-about') && bottom > document.querySelector('.footer').getBoundingClientRect().top) problems.push(`yazi ya da dugme alt bilginin altinda: ${label(el)}`);
+    }
+    if (!beside) {
+      // Acikta kalan yer: cerceve eksi yazinin sayfasi. Sayfa fotografin ustune gercekten oturur ve arkasini gostermez.
+      const seen = { left: Math.max(frame.left, photo.left, sideways ? sheet.right : 0), top: Math.max(frame.top, photo.top), right: Math.min(frame.right, photo.right), bottom: Math.min(frame.bottom, photo.bottom, sideways || single ? Infinity : sheet.top) };
+      const ground = getComputedStyle(scene.querySelector('.scene-text')).backgroundColor;
+      if (single) {
+        // Tek parca: fotograf acilisin dort kenarina da varir, yazinin arkasinda sayfa ya da kutu yoktur.
+        // Buyutulmus yazida acilis fotograftan uzundur: zeminin aynasi (picture::after) altina kadar surer.
+        const more = getComputedStyle(scene.querySelector('picture'), '::after').backgroundImage !== 'none';
+        const short = Math.max(seen.left - outer.left, seen.top - outer.top, outer.right - seen.right, more ? 0 : outer.bottom - seen.bottom);
+        if (short > 0.5) problems.push(`fotograf acilisin tamamini kaplamiyor: ${Math.round(short)}px`);
+        if (ground !== 'rgba(0, 0, 0, 0)') problems.push('acilista yazinin arkasinda sayfa var');
+      } else if (sideways ? sheet.right < frame.left + 8 : sheet.top > frame.bottom - 8) problems.push('yazinin sayfasi fotografin ustune oturmuyor');
+      if (!single && !/^rgb\(/.test(ground)) problems.push('yazinin sayfasi dolu degil');
+      for (const [left, above, right, below] of normalText ? limits.keep : limits.keep.slice(0, 1)) {
+        const lost = Math.max(seen.left - start - left * drawn, seen.top - from(above), start + right * drawn - seen.right, from(below) - seen.bottom);
+        if (lost > 1) problems.push(`tabela, yuzler, cay, anahtar ya da kiracak acikta degil: ${Math.round(lost)}px`);
+      }
     }
     overlaps(boxed('.scene-words, .scene .button, .scene .rating, .scene .fact').filter(({ el }) => scene.contains(el)), 'sahnede');
   }
@@ -223,7 +311,8 @@ const inspect = (short, end) => {
   // Sayfanin sonu: son sahne ile alt bilgi ust cubugun altindaki ekrana birlikte sigar ve onu doldurur (style.css, 80em).
   // Alcak pencereden yuksek ve dar olanda sahne enine gore boylanir (51vw).
   if (matchMedia('(min-width: 80em)').matches && innerHeight >= end) {
-    const tall = bar + document.querySelector('.scene-about').getBoundingClientRect().height + document.querySelector('.footer').getBoundingClientRect().height;
+    // Alt bilgi, yuvarlak ust koseleriyle fotografin ustune oturur: boy sahnenin basindan alt bilginin sonuna olculur.
+    const tall = bar + document.querySelector('.footer').getBoundingClientRect().bottom - document.querySelector('.scene-about').getBoundingClientRect().top;
     if (tall > innerHeight + 1 || tall < Math.min(innerHeight, 0.51 * innerWidth) - 16)
       problems.push(`son sahne ve alt bilgi tek ekrani tutmuyor: ${Math.round(tall)} / ${innerHeight}`);
   }
@@ -268,13 +357,97 @@ const inspect = (short, end) => {
     if (!(image.complete && image.naturalWidth > 0)) problems.push('yuklenmeyen gorsel: ' + image.alt);
     // Tarayicinin sectigi dosyanin eni adinda yazar; kapladigi yer ondan buyukse fotograf yumusak gorunur.
     // Telefonun yogun ekraninda bu goze carpmaz, sinir orada genistir.
-    const file = Number(/-(\d+)-[^/]+$/.exec(image.currentSrc)?.[1]);
-    const { width: w, height: h } = image.getBoundingClientRect();
+    const file = Number(/-(\d+)-[\w-]{8}\.\w+$/.exec(image.currentSrc)?.[1]);
+    // Fotografin kendi boyu: donuk duran esyanin (sofra) cevreleyen kutusu ondan buyuktur.
+    const { offsetWidth: w, offsetHeight: h } = image;
     const fit = getComputedStyle(image).objectFit === 'contain' ? Math.min : Math.max;
     const scale = (fit(w, h * (image.naturalWidth / image.naturalHeight)) * devicePixelRatio) / file;
     if (scale > (devicePixelRatio > 1 ? 1.35 : 1.1)) problems.push(`buyutulen fotograf: ${image.currentSrc.split('/').pop()} (${scale.toFixed(2)} kat)`);
   }
   return problems;
+};
+
+/**
+ * Sayfanin basinda ust cubuk fotografin parcasidir: zemini yoktur, yazisi kapidaki tabelaya degmez (en az 5px).
+ * Yan tutulan telefonda cubuk doludur, fotograf onun altinda baslar.
+ */
+const signBelowBar = () => {
+  const header = document.querySelector('.header');
+  const solid = getComputedStyle(header, '::before').opacity === '1';
+  const behind = document.querySelector('.scene-hero').getBoundingClientRect().top < header.offsetHeight;
+  if (solid === behind) return ['sayfanin basinda ust cubugun zemini ' + (solid ? 'var, fotograftan ayri duruyor' : 'yok, arkasinda fotograf da yok')];
+  if (solid) return [];
+  const image = document.querySelector('.scene-hero .scene-photo');
+  const photo = image.getBoundingClientRect();
+  const drawn = Math.max(photo.width, (photo.height * image.naturalWidth) / image.naturalHeight);
+  const tall = Math.max(photo.height, (photo.width * image.naturalHeight) / image.naturalWidth);
+  const [x, y] = getComputedStyle(image).objectPosition.split(' ').map((value) => parseFloat(value) / 100);
+  // Telefonda satirin tamami tabelanin ustundedir.
+  const [left, top, right] = matchMedia('(min-width: 56.25em)').matches ? window.PHOTO.hero.sign : [0, window.PHOTO.tall.keep[0][1], 1];
+  const start = photo.left + (photo.width - drawn) * x;
+  const sign = photo.top + (photo.height - tall) * y + top * tall;
+  return [...header.querySelectorAll(':scope > .brand, :scope > .links a, .language-menu > summary, .book')].flatMap((el) => {
+    if (!el.checkVisibility()) return [];
+    // Baglantinin dokunma kutusu yazisindan yuksek: yazinin kendisi olculur.
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const box = (el.matches('.links a') ? range : el).getBoundingClientRect();
+    const gap = Math.round(sign - box.bottom);
+    return box.right > start + left * drawn && box.left < start + right * drawn && gap < 5 ? [`ust cubuk tabelaya degiyor: ${el.textContent.trim() || 'marka'} (arada ${gap}px)`] : [];
+  });
+};
+
+/** Kaydirinca ust cubuk ekranin tepesinde, dolu zeminiyle durur. */
+const solidWhenScrolled = async (page) => {
+  await page.evaluate(() => scrollTo({ top: 400, behavior: 'instant' }));
+  const solid = await page
+    .waitForFunction(() => {
+      const header = document.querySelector('.header');
+      return getComputedStyle(header, '::before').opacity === '1' && Math.abs(header.getBoundingClientRect().top) < 0.5;
+    }, { timeout: 3000 })
+    .then(() => true, () => false);
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  return solid ? [] : ['kaydirinca ust cubugun zemini dolmuyor'];
+};
+
+/**
+ * Dik telefon ve tablette acilisin yazisi dogrudan fotografin ustunde: kontrast, yazi gizlenip arkasinda cizilen
+ * piksellerden olculur (axe fotografi gormez). Her satirda en kotu piksel sayilir; baslik 3, digerleri 4,5.
+ */
+const textOnPhoto = async (page) => {
+  const lines = await page.evaluate(() => {
+    if (matchMedia('(min-width: 56.25em), (min-width: 600px) and (max-height: 30em)').matches) return [];
+    const hero = document.querySelector('.scene-hero');
+    scrollTo(0, Math.max(0, hero.getBoundingClientRect().bottom + scrollY - innerHeight));
+    const found = [...hero.querySelectorAll('h1 span, .lead, .fact')].filter((el) => el.checkVisibility()).flatMap((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const color = getComputedStyle(el).color.match(/\d+/g).slice(0, 3).map(Number);
+      return [...range.getClientRects()].filter(({ width }) => width > 4).map(({ x, y, width, height }) => ({ name: el.textContent.trim().slice(0, 30), least: el.closest('h1') ? 3 : 4.5, color, x, y, width, height }));
+    });
+    hero.querySelector('.scene-text').style.visibility = 'hidden';
+    return found;
+  });
+  if (!lines.length) return [];
+  const { data, info } = await sharp(await page.screenshot({ captureBeyondViewport: false })).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  await page.evaluate(() => {
+    document.querySelector('.scene-hero .scene-text').style.visibility = '';
+    scrollTo(0, 0);
+  });
+  const scale = info.width / page.viewport().width;
+  const light = (rgb) => rgb.map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+  return lines.flatMap(({ name, least, color, x, y, width, height }) => {
+    const ink = light(color);
+    let worst = Infinity;
+    for (let row = Math.round(y * scale); row < Math.min(info.height, (y + height) * scale); row += 1)
+      for (let column = Math.round(x * scale); column < Math.min(info.width, (x + width) * scale); column += 1) {
+        const at = (row * info.width + column) * 3;
+        const ground = light([data[at], data[at + 1], data[at + 2]]);
+        worst = Math.min(worst, (Math.max(ink, ground) + 0.05) / (Math.min(ink, ground) + 0.05));
+      }
+    if (process.env.CONTRAST) console.log(`${page.url()} ${page.viewport().width}x${page.viewport().height} ${name}: ${worst.toFixed(2)}`);
+    return worst < least ? [`yazi fotografin ustunde okunmuyor: ${name} (${worst.toFixed(2)} < ${least})`] : [];
+  });
 };
 
 /** Bolum, hep gorunen ust cubugun hemen altina geldi mi. Son bolum alcaksa sayfanin sonunda, onun altinda durur. */
@@ -300,6 +473,24 @@ const stolenTaps = () =>
         if (y > 0 && y < innerHeight && !label.contains(document.elementFromPoint(x, y))) return [`"${label.textContent}" dugmesine dokunmayi baska bir oge aliyor`];
     return [];
   });
+
+/**
+ * Secili kategorinin koyulugu kayan ayri bir parcadir (.categories::after): dugmenin ust kenarinin hemen
+ * icindeki piksel parcanin renginde olmali, yani parca secilenin altinda durmali.
+ */
+const thumbUnder = async (page, label) => {
+  await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished)));
+  // Ekran goruntusunun kesiti sayfaya gore olculur, kutunun yeri ekrana gore.
+  const { x, y } = await label.evaluate((el) => {
+    const { left, top, width } = el.getBoundingClientRect();
+    return { x: Math.round(left + width / 2 + scrollX), y: Math.ceil(top + scrollY) + 2 };
+  });
+  // Ekranin disini cekmek pencereyi bir an 1x1 yapar: yan telefonda duzen degisir, sayfa kayar, yanlis yer olculurdu.
+  const shot = await page.screenshot({ clip: { x, y, width: 1, height: 1 }, captureBeyondViewport: false });
+  const pixel = [...(await sharp(shot).removeAlpha().raw().toBuffer()).subarray(0, 3)];
+  const wanted = await page.$eval('.categories', (el) => getComputedStyle(el, '::after').backgroundColor.match(/\d+/g).slice(0, 3).map(Number));
+  return pixel.every((value, i) => Math.abs(value - wanted[i]) <= 4);
+};
 
 /** Fotograflar yarim saniye gecikirse de menudeki baglanti dogru yere iner mi. */
 const checkLink = async (id) => {
@@ -339,7 +530,8 @@ const checkOldPhone = async (broken) => {
     .waitForFunction(() => innerHeight + scrollY >= document.documentElement.scrollHeight - 2, { timeout: 5000 })
     .then(() => true, () => false);
   if (!arrived) problems.push('menu dugmesi alt bilgiye goturmedi');
-  const unreadable = await page.$eval('.header', (bar) => bar.getBoundingClientRect().bottom > 0 && getComputedStyle(bar).backgroundColor === 'rgba(0, 0, 0, 0)');
+  // Cubugun zemini kendi ::before katmaninda (style.css, .header::before).
+  const unreadable = await page.$eval('.header', (bar) => bar.getBoundingClientRect().bottom > 0 && getComputedStyle(bar, '::before').opacity === '0');
   if (unreadable) problems.push('saydam ust cubuk sayfanin yazisina biniyor');
   await page.browserContext().close();
   return problems;
@@ -401,6 +593,9 @@ const check = async (path, width, height, textSize) => {
       ...[...document.images].map((image) => image.complete || new Promise((done) => (image.onload = image.onerror = done))),
     ]);
   });
+  problems.push(...(await page.evaluate(signBelowBar)));
+  problems.push(...(await solidWhenScrolled(page)));
+  problems.push(...(await textOnPhoto(page)));
   const length = await page.evaluate(() => document.documentElement.scrollHeight);
   if (width === 390 && !textSize && length > MAX_PHONE_LENGTH) problems.push(`sayfa fazla uzun: ${length} > ${MAX_PHONE_LENGTH}`);
 
@@ -417,31 +612,38 @@ const check = async (path, width, height, textSize) => {
     const name = await label.evaluate((el) => el.textContent.trim());
     if (open.join() !== String(own)) problems.push(`"${name}" acilmadi`);
     if (Math.abs((await label.boundingBox()).y - before.y) > 1) problems.push(`"${name}" acilinca sayfa kaydi`);
-    problems.push(...(await page.evaluate(inspect, SHORT, SHORT_END)).map((p) => `${name}: ${p}`));
+    if (!(await thumbUnder(page, label))) problems.push(`"${name}" secili ama koyu parca altinda degil`);
+    problems.push(...(await page.evaluate(inspect, SHORT, SHORT_END, GROWS)).map((p) => `${name}: ${p}`));
   }
 
   // Icerik belirirken yazi yari saydamdir, kontrast yanlis olculur.
   await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished)));
+  // axe sozde ogeyi gormez: kontrasti, altindaki parcanin rengi dugmeye verilmis gibi olcer (yerini thumbUnder dogruladi).
+  const painted = await page.addStyleTag({
+    content: `.categories > :checked + label { background: ${await page.$eval('.categories', (el) => getComputedStyle(el, '::after').backgroundColor)} !important; transition: none !important; }`,
+  });
   await page.evaluate(AXE);
   const violations = await page.evaluate(async () => {
     const { violations } = await window.axe.run();
     return violations.map((v) => `erisilebilirlik: ${v.id} -> ${v.nodes.map((n) => n.target).join(', ')}`);
   });
   problems.push(...violations);
+  await painted.evaluate((style) => style.remove());
 
   if (await page.$eval('.header .menu-button', (button) => button.offsetWidth > 0)) {
     await page.click('.header .menu-button');
     if (!(await page.$('dialog[open]'))) problems.push('menu acilmadi');
-    problems.push(...(await page.evaluate(inspect, SHORT, SHORT_END)).map((p) => 'menu acikken ' + p));
+    problems.push(...(await page.evaluate(inspect, SHORT, SHORT_END, GROWS)).map((p) => 'menu acikken ' + p));
     await page.click('dialog nav a:last-child');
     if (await page.$('dialog[open]')) problems.push('menu baglantiya basinca kapanmadi');
     if (!(await arrives(page, SECTIONS.at(-1)))) problems.push('menudeki son baglanti bolume goturmedi');
-    if (await page.$eval('.garden-next', (button) => button.offsetWidth > 0)) {
-      await page.click('.garden-next');
+    // Telefonda bahcenin altinda kucuk resimler durur; ikincisi ikinci fotografi getirir.
+    if (await page.$eval('.garden-thumbs a:nth-child(2)', (thumb) => thumb.offsetWidth > 0)) {
+      await page.click('.garden-thumbs a:nth-child(2)');
       const moved = await page
         .waitForFunction(() => document.querySelector('.garden').scrollLeft > 200, { timeout: 3000 })
         .then(() => true, () => false);
-      if (!moved) problems.push('bahcedeki ok sonraki fotografa goturmedi');
+      if (!moved) problems.push('bahcedeki kucuk resim kendi fotografina goturmedi');
     }
   } else {
     for (const id of SECTIONS) {
@@ -451,7 +653,7 @@ const check = async (path, width, height, textSize) => {
     const languages = () => page.$$eval('.language-menu a', (links) => links.filter((link) => link.checkVisibility()).length);
     await page.click('.language-menu summary');
     if ((await languages()) !== PAGES.length) problems.push('dil kutusu acilmadi');
-    problems.push(...(await page.evaluate(inspect, SHORT, SHORT_END)).map((p) => 'dil kutusu acikken ' + p));
+    problems.push(...(await page.evaluate(inspect, SHORT, SHORT_END, GROWS)).map((p) => 'dil kutusu acikken ' + p));
     await page.keyboard.press('Tab');
     await page.keyboard.press('Escape');
     if (await languages()) problems.push('dil kutusu Esc ile kapanmadi');

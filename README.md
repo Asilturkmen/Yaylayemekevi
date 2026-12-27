@@ -33,7 +33,7 @@ npm run dev
 | Arama motoru etiketleri, site haritası, hazır HTML | `vite.config.ts` |
 | Bulunamayan sayfa, sunucu ayarları | `public/404.html`, `public/.htaccess` |
 
-Yemeklerin ve bahçenin fotoğrafları gerçek. Çay masasındaki iki sahne ile menüdeki boş masa yapay zekâ ile üretildi, sayfanın altında yazıyor. Yeni fotoğrafın nasıl konacağı [DESIGN.md](DESIGN.md) içinde.
+Bahçenin fotoğrafları gerçek. Çay masasındaki iki sahne ile menüdeki masa yapay zekâ ile üretildi; yemek görselleri kendi tabaklarımızın fotoğraflarından yapay zekâ ile hazırlandı. Sayfanın altında yazıyor. Yeni fotoğrafın nasıl konacağı [DESIGN.md](DESIGN.md) içinde.
 
 ## Yayınlamak
 

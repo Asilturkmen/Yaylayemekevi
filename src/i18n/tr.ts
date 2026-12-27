@@ -65,7 +65,7 @@ export const tr = {
     label: 'Menü bölümleri',
     breakfast: {
       title: 'Kahvaltı',
-      /** items: [tabagin fotografi (src/assets), ad]. Tabagin masadaki yeri style.css'te, ayni adla (.spread). */
+      /** items: [tabagin fotografi (src/assets), ad]. Sofradaki yeri src/config/sofra.ts icinde, ayni adla. */
       items: [
         ['yumurta', 'Sahanda yumurta'],
         ['borek', 'Su böreği'],
@@ -88,7 +88,6 @@ export const tr = {
         ['cay', 'Sınırsız çay'],
       ],
     },
-    /** Her bolumun ilk yemegi kategori dugmesinde de gorunur. */
     dishes: [
       {
         title: 'Ana yemekler',
@@ -131,14 +130,13 @@ export const tr = {
   garden: {
     title: 'Bahçemiz',
     intro: 'Kalabalıksanız uzun masalara buyurun.',
-    next: 'Sonraki fotoğraf',
     /** [dosya, gormeyen ziyaretciye okunan aciklama]. Fotografin ustune yazi konmaz. */
     photos: [
       ['avlu', 'Taş döşeli avluda ahşap çardağın yanında mor çiçekler var.'],
-      ['masalar', 'Ağaçların gölgesinde uzun ahşap masalar sıralanıyor.'],
+      ['yol', 'Taş yol, sarkan yeşil dalların altından gölgedeki masalara gidiyor.'],
+      ['kahvalti', 'Ağaçların önündeki ahşap masada peynir, reçel, patates ve çay var.'],
+      ['findik', 'Kilim desenli örtünün üstünde çay, bir kâse fındık ve pembe tavşan biçiminde bir fındık kıracağı var.'],
       ['ev', 'Taş evin kapısının üstünde ahşap bir Yayla Yemek Evi tabelası asılı.'],
-      ['findik', 'İki bardak çayın arasında bir kâse fındık ve pembe tavşan biçiminde bir fındık kıracağı var.'],
-      ['tabela', 'Yol kenarındaki ahşap tabelada Yayla Yemek Evi yazıyor.'],
     ],
   },
 
@@ -156,7 +154,7 @@ export const tr = {
     language: 'Dil',
     email: 'E-posta',
     /** Acilis ve "Hakkimizda" sahnesi ile menudeki masa uretilmistir (DESIGN.md, "Fotograflar"). */
-    note: 'İki çay sahnesi ve menüdeki boş masa yapay zekâyla üretildi. Yemek fotoğrafları gerçek.',
+    note: 'İki çay sahnesi ve menüdeki masa yapay zekâyla üretildi. Yemek görselleri, kendi tabaklarımızın fotoğraflarından yapay zekâyla hazırlandı.',
     /** {dev} yerine siteyi gelistirenin adi kalin yazilir. */
     credit: '{dev} tarafından geliştirilmiştir',
   },

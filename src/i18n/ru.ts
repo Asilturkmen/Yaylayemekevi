@@ -95,16 +95,6 @@ export const ru: Translation = {
           ['tavuk-corbasi', 'Куриный суп'],
         ],
       },
-      {
-        title: 'Закуски',
-        note: 'Маленькая или большая порция менемена.',
-        items: [
-          ['menemen', 'Менемен'],
-          ['omlet', 'Омлет'],
-          ['salata', 'Салат'],
-          ['patates', 'Картофель фри'],
-        ],
-      },
     ],
   },
 

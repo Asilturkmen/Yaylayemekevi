@@ -1,5 +1,5 @@
 /**
- * Yayinlanacak build'i gercek bir tarayicida acip dogrular. Uc dil, yirmi bir ekran
+ * Yayinlanacak build'i gercek bir tarayicida acip dogrular. Uc dil, yirmi iki ekran
  * boyutu ve buyutulmus yazi ayni anda, birkac sekmede calisir. Her sayfada:
  *   - konsol hatasi, JS hatasi ve 404 var mi
  *   - butun gorseller yukleniyor mu, buyutulup bulanan var mi
@@ -9,8 +9,8 @@
  *   - kahvaltida adi yazan yemeklerin hepsi butunuyle masanin icinde mi
  *   - sayfanin basinda ust cubugun zemini yok mu, yazisi kapidaki tabelaya degiyor mu; kaydirinca zemini doluyor mu
  *   - dik telefonda ve tablette acilis ilk ekrani dolduruyor mu (menunun kategori dugmeleri gorunmez), iki dugmesi o
- *     ekranda mi, fotograf acilisin tamamini kapliyor mu, yazinin arkasi bos mu (sayfa yok), yazi zeminde ortali mi,
- *     masaya, ayagina, sandalyeye ya da anahtara biniyor mu, arkasindaki gercek piksellerle kontrasti yetiyor mu;
+ *     ekranda mi, fotograf acilisin tamamini kapliyor mu, yazinin arkasi bos mu (sayfa yok), yazi ahsapta ortali mi,
+ *     kilime, masanin kenarina, sandalyeye ya da anahtara biniyor mu, arkasindaki gercek piksellerle kontrasti yetiyor mu;
  *     telefonda acilis bir ekrandan uzun mu (iki en kisa telefon disinda, GROWS), numara acilista gorunmuyor mu
  *   - sahnelerde: 900px ve ustunde yazi, dugme ve puan fotografin uzerinde ama adamin sandalyesine ve koluna varmiyor mu;
  *     son sahnede ve yan tutulan telefonda (sayfa solda) yazi, fotografin ustune oturan dolu sayfanin icinde mi,
@@ -18,7 +18,7 @@
  *     birbirine degmiyor, son sahnenin dugmeleri alt bilginin altinda kalmiyor mu
  *   - genis ekranda (1280px ustu) son sahne ile alt bilgi tek ekrani dolduruyor mu
  *   - ust cubugun parcalari birbirine biniyor mu, marka cizimi ekran okuyucuya adini soyluyor mu
- *   - menunun dort kategorisi yerinde aciliyor mu, dugmesinin her noktasi kendi bolumunu mu aciyor, secicinin koyu
+ *   - menunun uc kategorisi yerinde aciliyor mu, dugmesinin her noktasi kendi bolumunu mu aciyor, secicinin koyu
  *     parcasi secilenin altinda mi
  *   - alt bilgi ust cubukla ayni sol kenardan basliyor mu, genis ekranda son sutun sag kenara yaslaniyor mu,
  *     parcalari ust uste biniyor ya da kenardan tasiyor mu, numara her boyda yaziyor mu
@@ -61,6 +61,7 @@ const VIEWPORTS = [
   [390, 844],
   [395, 830],
   [430, 932],
+  [768, 954],
   [768, 1024],
   [844, 390],
   [900, 700],
@@ -102,13 +103,15 @@ const SHORT_END = 650;
  *         kadinin sacina ve dolu cay tabaginin altina kadar; acilista cayi koyan el de bunun icinde. Ikincisi acilista
  *         adamin elindeki anahtar, sonda masadaki anahtar ile pembe kiracak.
  * tall:   dik telefon ve tabletin tek parca acilisi (acilis-telefon, sahnenin ustunde 450 piksel sacak ile 1600x3290).
- *         busy: yazinin giremeyecegi yerler: sahne, masanin on kenari, ayagi, sandalyenin ayagi.
+ *         busy: yazinin giremeyecegi yerler: sahne ve kilim. edge: masanin sol kenari, solundaki yer avludur; [soldan,
+ *         yukaridan] uc nokta, kadrajdan sol altta cikar.
  */
 const PHOTO = {
   hero: { sign: [0.492, 0.0935, 0.612], person: [[0.395, 0.33, 1], [0.378, 0.53, 1]], keep: [[0.215, 0.078, 0.89, 0.667], [0.17, 0.62, 0.22, 0.752]] },
   tall: {
     keep: [[0.215, 0.17, 0.89, 0.4206], [0.17, 0.4006, 0.22, 0.4568]],
-    busy: [[0, 0, 1, 0.552], [0.21, 0.552, 1, 0.578], [0.243, 0.552, 0.31, 0.625], [0.092, 0.552, 0.134, 0.593]],
+    busy: [[0, 0, 1, 0.552], [0.215, 0.552, 1, 0.585]],
+    edge: [[0, 0.625], [0.103, 0.574], [0.231, 0.518]],
   },
   about: { person: [[0.495, 0.43, 0.53], [0.515, 0.52, 1]], keep: [[0.113, 0.068, 0.89, 0.643], [0.4, 0.665, 0.705, 0.797]] },
 };
@@ -228,7 +231,7 @@ const inspect = (short, end, grows) => {
       // Menunun kategori dugmeleri ilk ekranda gorunmez: ziyaretci hala acilistadir.
       const menu = Math.round(document.querySelector('.categories').getBoundingClientRect().top + scrollY);
       if (bottom(hero) < innerHeight || menu < innerHeight) problems.push(`acilis ekrani doldurmuyor, altindan menu gorunuyor: ${bottom(hero)} / ${menu} < ${innerHeight}`);
-      // Yazi, masanin ayagi ile ekranin alti arasindaki zeminde ortalanir; alttaki pay biraz fazladir.
+      // Yazi, kilim ile ekranin alti arasindaki ahsapta ortalanir; alttaki pay biraz fazladir.
       const above = Math.round(hero.querySelector('h1').getBoundingClientRect().top - text.top);
       const below = bottom(hero) - buttons;
       if (Math.max(above, below) > 75 || Math.abs(above - below) > 0.65 * parseFloat(getComputedStyle(document.documentElement).fontSize)) problems.push(`acilista yazinin ustu ya da alti bos: ${above}px / ${below}px`);
@@ -255,7 +258,7 @@ const inspect = (short, end, grows) => {
 
   // Sahnenin yazisi kendi sahnesine sigar. Genis duzende fotografin uzerindedir ama adama varmaz;
   // son sahnede ve yan tutulan telefonda fotografin ustune oturan dolu sayfanin icindedir; dik telefonun ve tabletin
-  // acilisinda fotografin kendi zeminindedir, masaya ve sandalyeye degmez.
+  // acilisinda masanin bos ahsabindadir, kilime ve masanin kenarina degmez.
   for (const scene of document.querySelectorAll('.scene')) {
     const opening = scene.classList.contains('scene-hero');
     const single = opening && !beside && !sideways;
@@ -283,7 +286,11 @@ const inspect = (short, end, grows) => {
       if (single) {
         const { left } = (el.matches('a') ? el : range).getBoundingClientRect();
         const [a, b] = [(left - start) / drawn, (right - start) / drawn];
-        if (limits.busy.some(([l, t, r, u]) => b > l && a < r && bottom > from(t) && top < from(u))) problems.push(`yazi ya da dugme masaya, ayagina ya da sandalyeye biniyor: ${label(el)}`);
+        // Masanin kenari yazinin sol ucunda hangi yukseklikte: yazi onun altinda baslar.
+        const next = limits.edge.findIndex(([x]) => x >= a);
+        const [[x0, y0], [x1, y1]] = next > 0 ? [limits.edge[next - 1], limits.edge[next]] : [[0, 0], [1, 0]];
+        const beyond = top < from(y0 + ((a - x0) / (x1 - x0)) * (y1 - y0));
+        if (beyond || limits.busy.some(([l, t, r, u]) => b > l && a < r && bottom > from(t) && top < from(u))) problems.push(`yazi ya da dugme kilime, sahneye ya da masanin kenarina biniyor: ${label(el)}`);
       }
       if (scene.matches('.scene-about') && bottom > document.querySelector('.footer').getBoundingClientRect().top) problems.push(`yazi ya da dugme alt bilginin altinda: ${label(el)}`);
     }
@@ -293,7 +300,7 @@ const inspect = (short, end, grows) => {
       const ground = getComputedStyle(scene.querySelector('.scene-text')).backgroundColor;
       if (single) {
         // Tek parca: fotograf acilisin dort kenarina da varir, yazinin arkasinda sayfa ya da kutu yoktur.
-        // Buyutulmus yazida acilis fotograftan uzundur: zeminin aynasi (picture::after) altina kadar surer.
+        // Buyutulmus yazida acilis fotograftan uzundur: masanin aynasi (picture::after) altina kadar surer.
         const more = getComputedStyle(scene.querySelector('picture'), '::after').backgroundImage !== 'none';
         const short = Math.max(seen.left - outer.left, seen.top - outer.top, outer.right - seen.right, more ? 0 : outer.bottom - seen.bottom);
         if (short > 0.5) problems.push(`fotograf acilisin tamamini kaplamiyor: ${Math.round(short)}px`);

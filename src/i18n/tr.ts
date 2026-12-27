@@ -108,16 +108,6 @@ export const tr = {
           ['tavuk-corbasi', 'Tavuk çorbası'],
         ],
       },
-      {
-        title: 'Atıştırmalıklar',
-        note: 'Menemeni küçük ya da büyük isteyebilirsiniz.',
-        items: [
-          ['menemen', 'Menemen'],
-          ['omlet', 'Omlet'],
-          ['salata', 'Salata'],
-          ['patates', 'Patates kızartması'],
-        ],
-      },
     ],
   },
 

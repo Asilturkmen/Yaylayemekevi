@@ -18,7 +18,7 @@ type Named = [PhotoName, string][];
 /** Bos ahsap masa. */
 const Wood = () => <Photo name="masa" phone="masa-telefon" alt="" sizes={WOOD} className="wood" />;
 
-/** Ana yemekler, corbalar, atistirmaliklar: tabaklar yan yana, her birinin altinda adi. Gorunmeyen bolumun fotograflari inmez. */
+/** Ana yemekler ve corbalar: tabaklar yan yana, her birinin altinda adi. Gorunmeyen bolumun fotograflari inmez. */
 const Table = ({ items }: { items: string[][] }) => (
   <div className="table">
     <Wood />

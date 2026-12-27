@@ -94,16 +94,6 @@ export const en: Translation = {
           ['tavuk-corbasi', 'Chicken soup'],
         ],
       },
-      {
-        title: 'Light meals',
-        note: 'Choose a small or large menemen.',
-        items: [
-          ['menemen', 'Menemen'],
-          ['omlet', 'Omelette'],
-          ['salata', 'Salad'],
-          ['patates', 'Chips'],
-        ],
-      },
     ],
   },
 
